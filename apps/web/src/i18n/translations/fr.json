@@ -23283,6 +23283,7 @@
   "1108860eb12b1a2c": "Ouvrir proactivement les panneaux des sous-agents, des pull requests et des modifications",
   "5343a6d5a58c9fee": "Ouvre d’abord les sous-agents actifs et les pull requests associées. Sinon, ouvre Modifications pour des changements touchant au moins 3 fichiers ou 50 lignes.",
   "03f05e395eb0ecad": "proactif ouvrir automatiquement sous-agents agents diff pull request pr panneau de droite agent fin",
-  "262e37194f78b0ac": "Aucun serveur local ne tourne dans ce fil.",
-  "9c01631a094b1009": "Fil : Ouvrir le serveur local dans le navigateur"
+  "9c01631a094b1009": "Fil : Ouvrir le serveur local dans le navigateur",
+  "0a3312467402cfd5": "Aucun serveur web de développement ne tourne dans ce fil.",
+  "9c4c35b1c01686fe": "En cours : {ports}"
 }
