@@ -13291,5 +13291,8 @@
   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}",
   "9c01631a094b1009": "Thread: Open Local Server in Browser",
   "0a3312467402cfd5": "No web dev server is running in this thread.",
-  "9c4c35b1c01686fe": "Running: {ports}"
+  "9c4c35b1c01686fe": "Running: {ports}",
+  "d920383a072639ee": "Definitions of {name}",
+  "55dde960188bdaa3": "Finding {name}…",
+  "46b3874bee739749": "No definition found for {name}"
 }

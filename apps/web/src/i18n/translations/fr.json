@@ -13283,5 +13283,8 @@
   "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
   "9c01631a094b1009": "Fil : Ouvrir le serveur local dans le navigateur",
   "0a3312467402cfd5": "Aucun serveur web de développement ne tourne dans ce fil.",
-  "9c4c35b1c01686fe": "En cours : {ports}"
+  "9c4c35b1c01686fe": "En cours : {ports}",
+  "d920383a072639ee": "Définitions de {name}",
+  "55dde960188bdaa3": "Recherche de {name}…",
+  "46b3874bee739749": "Aucune définition trouvée pour {name}"
 }
