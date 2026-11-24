@@ -39411,6 +39411,7 @@
   "4b0d04596075e4c8": "Alla repon använder standardkontot. Lägg till en åsidosättning för att använda en annan inloggning för en ägare eller ett repo.",
   "1c62629150f90c20": "Alla repon som ägaren har",
   "d474542c17ada902": "Lägg till åsidosättning",
-  "262e37194f78b0ac": "Ingen lokal server körs i den här tråden.",
-  "9c01631a094b1009": "Tråd: Öppna lokal server i webbläsaren"
+  "9c01631a094b1009": "Tråd: Öppna lokal server i webbläsaren",
+  "0a3312467402cfd5": "Ingen webbutvecklingsserver körs i den här tråden.",
+  "9c4c35b1c01686fe": "Körs: {ports}"
 }

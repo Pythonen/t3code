@@ -39508,6 +39508,7 @@
   "4b0d04596075e4c8": "Todos los repositorios usan la cuenta predeterminada. Añade una anulación para usar otro inicio de sesión en un propietario o repositorio.",
   "1c62629150f90c20": "Todos los repositorios de este propietario",
   "d474542c17ada902": "Añadir anulación",
-  "262e37194f78b0ac": "No hay ningún servidor local en ejecución en este hilo.",
-  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador"
+  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador",
+  "0a3312467402cfd5": "No hay ningún servidor web de desarrollo en ejecución en este hilo.",
+  "9c4c35b1c01686fe": "En ejecución: {ports}"
 }
