@@ -43078,6 +43078,7 @@
   ],
   "e093287cf174e3bb": "Ingen behörighet att ändra",
   "2b2a670d42a82cb0": "Avstängd",
-  "262e37194f78b0ac": "Ingen lokal server körs i den här tråden.",
-  "9c01631a094b1009": "Tråd: Öppna lokal server i webbläsaren"
+  "9c01631a094b1009": "Tråd: Öppna lokal server i webbläsaren",
+  "0a3312467402cfd5": "Ingen webbutvecklingsserver körs i den här tråden.",
+  "9c4c35b1c01686fe": "Körs: {ports}"
 }

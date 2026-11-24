@@ -43257,6 +43257,7 @@
   ],
   "e093287cf174e3bb": "Sin permiso para cambiarlo",
   "2b2a670d42a82cb0": "Desactivado",
-  "262e37194f78b0ac": "No hay ningún servidor local en ejecución en este hilo.",
-  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador"
+  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador",
+  "0a3312467402cfd5": "No hay ningún servidor web de desarrollo en ejecución en este hilo.",
+  "9c4c35b1c01686fe": "En ejecución: {ports}"
 }
