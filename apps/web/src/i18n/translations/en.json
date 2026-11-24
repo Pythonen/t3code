@@ -39795,6 +39795,7 @@
   "af82430ae1f4707a": "Show a notification when a machine asks to join. Dismissing or rejecting a request silences new notifications for 24 hours.",
   "01a419e11bbdf6df": "Add machine",
   "db97f5806fa2df30": "Reported name",
-  "262e37194f78b0ac": "No local server is running in this thread.",
-  "9c01631a094b1009": "Thread: Open Local Server in Browser"
+  "9c01631a094b1009": "Thread: Open Local Server in Browser",
+  "0a3312467402cfd5": "No web dev server is running in this thread.",
+  "9c4c35b1c01686fe": "Running: {ports}"
 }

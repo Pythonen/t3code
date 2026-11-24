@@ -39785,6 +39785,7 @@
   "af82430ae1f4707a": "Benachrichtigen, wenn eine Maschine beitreten möchte. Wenn du die Benachrichtigung schließt oder die Anfrage ablehnst, erhältst du 24 Stunden lang keine neuen Benachrichtigungen.",
   "01a419e11bbdf6df": "Maschine hinzufügen",
   "db97f5806fa2df30": "Gemeldeter Name",
-  "262e37194f78b0ac": "In diesem Thread läuft kein lokaler Server.",
-  "9c01631a094b1009": "Thread: Lokalen Server im Browser öffnen"
+  "9c01631a094b1009": "Thread: Lokalen Server im Browser öffnen",
+  "0a3312467402cfd5": "In diesem Thread läuft kein Web-Dev-Server.",
+  "9c4c35b1c01686fe": "Läuft: {ports}"
 }

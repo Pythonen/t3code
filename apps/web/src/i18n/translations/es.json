@@ -39821,6 +39821,7 @@
   "af82430ae1f4707a": "Recibe una notificación cuando una máquina solicite unirse. Si descartas la notificación o rechazas la solicitud, se silenciarán las notificaciones durante 24 horas.",
   "01a419e11bbdf6df": "Añadir máquina",
   "db97f5806fa2df30": "Nombre declarado",
-  "262e37194f78b0ac": "No hay ningún servidor local en ejecución en este hilo.",
-  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador"
+  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador",
+  "0a3312467402cfd5": "No hay ningún servidor web de desarrollo en ejecución en este hilo.",
+  "9c4c35b1c01686fe": "En ejecución: {ports}"
 }
