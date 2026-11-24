@@ -13,9 +13,6 @@ import * as Stream from "effect/Stream";
 
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { resolveRelayClientTracingConfig } from "./publicConfig.ts";
-
-const relayClientTracingConfig = resolveRelayClientTracingConfig();
 
 /**
  * `false` once the environment, the saved telemetry tier or a managed policy opted out. Until
@@ -57,7 +54,8 @@ const readSavedTier = (set: (tier: TelemetryTier) => void) =>
 export const relayLayer = <E, R>(
   resource: Omit<RelayTracing.RelayClientTracingResource, "serviceInstanceId">,
   savedTier: (set: (tier: TelemetryTier) => void) => Effect.Effect<void, E, R>,
-  tracingConfig = relayClientTracingConfig,
+  // Privacy fork: relay traces are never exported unless a caller passes a config.
+  tracingConfig: Parameters<typeof RelayTracing.layer>[0] = null,
 ) =>
   Layer.unwrap(
     Effect.gen(function* () {
