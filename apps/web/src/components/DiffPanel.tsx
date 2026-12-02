@@ -132,6 +132,7 @@ import {
   threadChangedRepositories,
   threadGitRepositories,
   turnDiffSections,
+  turnHasChanges,
   type TurnDiffSection,
 } from "@t3tools/client-runtime/state/thread-repositories";
 import { useOpenLink } from "../browser/useOpenLink";
@@ -366,7 +367,8 @@ export default function DiffPanel({
     }
     return right.completedAt.localeCompare(left.completedAt);
   });
-  const latestTurn = orderedTurnDiffSummaries[0];
+  // A turn that only answered leaves an empty diff; "latest" means the latest one that changed files.
+  const latestTurn = orderedTurnDiffSummaries.find(turnHasChanges) ?? orderedTurnDiffSummaries[0];
   const hasRepositoryChanges = turnDiffSummaries.some(
     (summary) => summary.repositories !== undefined,
   );
@@ -427,8 +429,7 @@ export default function DiffPanel({
   const selectedTurn =
     selectedRunId === null
       ? undefined
-      : (orderedTurnDiffSummaries.find((summary) => summary.runId === selectedRunId) ??
-        orderedTurnDiffSummaries[0]);
+      : (orderedTurnDiffSummaries.find((summary) => summary.runId === selectedRunId) ?? latestTurn);
   const selectedCheckpointTurnCount = selectedTurn?.checkpointTurnCount;
   const reviewSectionId = toolCallSelection
     ? `tool-call:${toolCallSelection.threadId}:${toolCallSelection.itemId}`

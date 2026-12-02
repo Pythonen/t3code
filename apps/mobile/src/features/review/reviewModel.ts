@@ -44,6 +44,8 @@ export interface ReviewSectionItem {
   readonly repositoryGroups?: ReadonlyArray<ReviewRepositoryGroup>;
   /** Repositories the turn changed that have nothing recorded before it to compare with. */
   readonly unlistedRepositories?: ReadonlyArray<string>;
+  /** Set on turns; false when the turn changed no files. */
+  readonly hasChanges?: boolean;
 }
 
 export interface ReviewRenderableHunkRow {
@@ -594,6 +596,7 @@ export function buildReviewSectionItems(input: {
         subtitle: checkpointSubtitle(checkpoint, resolve),
         diff: input.turnDiffById[id] ?? null,
         isLoading: false,
+        hasChanges: turnHasChanges(checkpoint),
         ...(repositoryGroups.length === 0 ? {} : { repositoryGroups }),
         ...(unlistedRepositories.length === 0 ? {} : { unlistedRepositories }),
       };

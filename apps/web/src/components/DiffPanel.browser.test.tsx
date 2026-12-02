@@ -47,6 +47,7 @@ const state = vi.hoisted(() => ({
   commits: null as unknown as ResultAtom<ReviewBranchCommitsResult>,
   checkpoints: [] as unknown[],
   checkpointDiff: null as Partial<OrchestrationGetTurnDiffResult> | null,
+  checkpointDiffScope: null as string | null,
 }));
 
 vi.mock("~/state/server", () => ({
@@ -91,7 +92,10 @@ vi.mock("~/hooks/useTheme", () => ({
   subscribeRenderedAppearance: () => () => {},
 }));
 vi.mock("~/state/queries", () => ({
-  useCheckpointDiff: () => ({ data: state.checkpointDiff, error: null, isPending: false }),
+  useCheckpointDiff: (input: { cacheScope: string | null }) => {
+    state.checkpointDiffScope = input.cacheScope;
+    return { data: state.checkpointDiff, error: null, isPending: false };
+  },
   useTurnItemDetail: () => ({
     data: state.toolCallItem ? { item: state.toolCallItem } : null,
     error: null,
@@ -158,6 +162,7 @@ function setup(failedBaseRef: string | null) {
   state.toolCallItem = null;
   state.checkpoints = [];
   state.checkpointDiff = null;
+  state.checkpointDiffScope = null;
   const patch = Atom.make<AsyncResult.AsyncResult<ReviewDiffPreviewSource, Error>>(
     AsyncResult.initial(),
   );
@@ -498,6 +503,32 @@ it("shows a turn's repositories in a folder that is not a Git repository", async
   await userEvent.click(page.getByRole("menuitemradio", { name: "web" }));
   await expect.element(web).toBeVisible();
   await expect.element(api).not.toBeInTheDocument();
+});
+
+it("lands the latest turn on the last one that changed files", async () => {
+  using context = setup("origin/orphan");
+  const turn = (ordinal: number, files: Array<{ path: string }>) => ({
+    runId: RunId.make(`run-${ordinal}`),
+    checkpointTurnCount: ordinal,
+    checkpointRef: CheckpointRef.make(`refs/t3/turn-${ordinal}`),
+    status: "ready",
+    files: files.map(({ path }) => ({ path, kind: "modified", additions: 1, deletions: 1 })),
+    assistantMessageId: null,
+    completedAt: `2026-11-1${ordinal}T00:00:00.000Z`,
+  });
+  state.checkpoints = [turn(1, [{ path: "a.ts" }]), turn(2, [{ path: "b.ts" }]), turn(3, [])];
+  useDiffPanelStore.getState().selectTurn(context.threadRef, RunId.make("run-1"));
+  await using screen = await render(
+    <RegistryContext.Provider value={context.registry}>
+      <div style={{ height: 600, display: "flex", flexDirection: "column" }}>
+        <DiffPanel composerDraftTarget={context.threadRef} workspaceMutationId={null} visible />
+      </div>
+    </RegistryContext.Provider>,
+  );
+  await userEvent.click(screen.getByText("Turn 1", { exact: true }));
+  await userEvent.click(page.getByRole("menuitemradio", { name: "Latest turn" }));
+  await expect.element(screen.getByText("Latest turn", { exact: true })).toBeVisible();
+  expect(state.checkpointDiffScope).toBe("turn:run-2");
 });
 
 // Paths as git's numstat reports them; the parsed patch keeps their edge whitespace.
