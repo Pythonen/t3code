@@ -494,6 +494,15 @@ export function isTerminalCycleShortcut(
   return command === "terminal.previous" || command === "terminal.next";
 }
 
+export function isRightPanelTabCycleShortcut(
+  event: ShortcutEventLike,
+  keybindings: ResolvedKeybindingsConfig,
+  options?: ShortcutMatchOptions,
+): boolean {
+  const command = resolveShortcutCommand(event, keybindings, options);
+  return command === "rightPanel.previousTab" || command === "rightPanel.nextTab";
+}
+
 export function isTerminalCloseShortcut(
   event: ShortcutEventLike,
   keybindings: ResolvedKeybindingsConfig,

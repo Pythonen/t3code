@@ -105,6 +105,7 @@ import { usePanelAnimationSettings, usePanelPresence } from "~/panelAnimations";
 import {
   ISSUES_PANEL_REF,
   selectActiveRightPanelSurface,
+  selectAdjacentRightPanelSurface,
   selectSelectedRightPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
@@ -539,6 +540,19 @@ export function IssuesPage() {
     const command = resolveShortcutCommand(event, keybindings, {
       context: { ...getShortcutContext(), rightPanelOpen: rightPanelState.isOpen },
     });
+    if (command === "rightPanel.nextTab" || command === "rightPanel.previousTab") {
+      const surface = selectAdjacentRightPanelSurface(
+        useRightPanelStore.getState().byThreadKey,
+        rightPanelRef,
+        command === "rightPanel.nextTab" ? 1 : -1,
+      );
+      if (!surface || !rightPanelRef) return;
+      event.preventDefault();
+      event.stopPropagation();
+      useRightPanelStore.getState().activateSurface(rightPanelRef, surface.id);
+      selectSurfaceInUrl(surface);
+      return;
+    }
     if (command === "rightPanel.close" && !rightPanelState.isOpen) return;
     if (command !== "rightPanel.toggle" && command !== "rightPanel.close") return;
     if (isRightPanelShortcutBlockedByContextMenu(command)) return;
