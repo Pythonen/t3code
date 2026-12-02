@@ -249,6 +249,22 @@ describe("settle thread shortcut", () => {
   });
 });
 
+describe("right panel tab cycling", () => {
+  it("binds ctrl+tab and ctrl+shift+tab on every platform while the panel is open", () => {
+    for (const platform of ["MacIntel", "Win32", "Linux x86_64"]) {
+      const resolve = (shiftKey: boolean, rightPanelOpen: boolean) =>
+        resolveShortcutCommand(
+          event({ key: "Tab", ctrlKey: true, shiftKey }),
+          DEFAULT_RESOLVED_KEYBINDINGS,
+          { platform, context: { rightPanelOpen, terminalFocus: true } },
+        );
+      assert.strictEqual(resolve(false, true), "rightPanel.nextTab");
+      assert.strictEqual(resolve(true, true), "rightPanel.previousTab");
+      assert.isNull(resolve(false, false));
+    }
+  });
+});
+
 describe("thread undo shortcut", () => {
   it("leaves native undo alone inside text fields and terminals", () => {
     assert.isNull(
