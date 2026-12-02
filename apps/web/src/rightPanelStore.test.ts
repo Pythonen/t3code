@@ -12,6 +12,7 @@ import {
   withPullRequestUrlHost,
   selectActiveRightPanel,
   selectActiveRightPanelSurface,
+  selectAdjacentRightPanelSurface,
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   useRightPanelStore,
@@ -57,6 +58,22 @@ describe("rightPanelStore", () => {
     expect(selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, refB)?.id).toBe(
       "file:src/app.ts",
     );
+  });
+
+  it("cycles to the adjacent tab in either direction, wrapping at the ends", () => {
+    const store = useRightPanelStore.getState();
+    const adjacent = (step: 1 | -1) =>
+      selectAdjacentRightPanelSurface(useRightPanelStore.getState().byThreadKey, refA, step)?.id;
+    store.openFile(refA, "a.ts");
+    expect(adjacent(1)).toBeUndefined();
+    store.openFile(refA, "b.ts");
+    store.openFile(refA, "c.ts");
+    expect(adjacent(1)).toBe("file:a.ts");
+    expect(adjacent(-1)).toBe("file:b.ts");
+    store.activateSurface(refA, "file:a.ts");
+    expect(adjacent(-1)).toBe("file:c.ts");
+    store.close(refA);
+    expect(adjacent(1)).toBeUndefined();
   });
 
   it("records single and bulk tab closes, newest first", () => {
