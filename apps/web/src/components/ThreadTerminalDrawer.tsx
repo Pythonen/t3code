@@ -74,6 +74,7 @@ import {
   isTerminalFindShortcut,
   isTerminalNewShortcut,
   isTerminalCycleShortcut,
+  isRightPanelTabCycleShortcut,
   isTerminalSplitShortcut,
   isTerminalSplitVerticalShortcut,
   isTerminalToggleShortcut,
@@ -1203,6 +1204,9 @@ function TerminalSessionViewport({
           isTerminalNewShortcut(event, currentKeybindings, options) ||
           isTerminalCycleShortcut(event, currentKeybindings, options) ||
           isDiffToggleShortcut(event, currentKeybindings, options) ||
+          isRightPanelTabCycleShortcut(event, currentKeybindings, {
+            context: { ...options.context, rightPanelOpen: true },
+          }) ||
           // Match Sidebar's context, or a key it will reject skips the shell.
           isThreadNavigationShortcut(event, currentKeybindings, options)
         ) {

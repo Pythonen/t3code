@@ -109,6 +109,7 @@ import { usePanelAnimationSettings, usePanelPresence } from "~/panelAnimations";
 import {
   ISSUES_PANEL_REF,
   selectActiveRightPanelSurface,
+  selectAdjacentRightPanelSurface,
   selectSelectedRightPanelSurface,
   selectThreadRightPanelState,
   useRightPanelStore,
@@ -569,6 +570,19 @@ export function IssuesPage() {
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) void copyActiveReference(target, { notifySuccess: true });
+      return;
+    }
+    if (command === "rightPanel.nextTab" || command === "rightPanel.previousTab") {
+      const surface = selectAdjacentRightPanelSurface(
+        useRightPanelStore.getState().byThreadKey,
+        rightPanelRef,
+        command === "rightPanel.nextTab" ? 1 : -1,
+      );
+      if (!surface || !rightPanelRef) return;
+      event.preventDefault();
+      event.stopPropagation();
+      useRightPanelStore.getState().activateSurface(rightPanelRef, surface.id);
+      selectSurfaceInUrl(surface);
       return;
     }
     if (command === "rightPanel.close" && !rightPanelState.isOpen) return;
