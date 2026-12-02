@@ -15,7 +15,8 @@ export function buildReviewSectionMenu(
   return {
     workingTree: sections.find((section) => section.kind === "working-tree") ?? null,
     branchChanges: sections.find((section) => section.kind === "branch-range") ?? null,
-    latestTurn: turns[0] ?? null,
+    // A turn that only answered leaves an empty diff; "latest" means the latest one that changed files.
+    latestTurn: turns.find((turn) => turn.hasChanges) ?? turns[0] ?? null,
     turns,
   };
 }
