@@ -24,6 +24,7 @@ import { useDiffPanelStore } from "../../diffPanelStore";
 import { type ThreadPanelPresentation } from "../../rightPanelLayout";
 import {
   selectSelectedRightPanelSurface,
+  selectAdjacentRightPanelSurface,
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   type FileTabMode,
@@ -270,6 +271,18 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     }
   };
   const activateRightPanelSurfaceStable = useStableCallback(activateRightPanelSurface);
+  const activateAdjacentRightPanelSurface = (step: 1 | -1) => {
+    const surface = selectAdjacentRightPanelSurface(
+      useRightPanelStore.getState().byThreadKey,
+      activeThreadRef,
+      step,
+    );
+    if (!surface) return false;
+    activateRightPanelSurface(surface);
+  };
+  const activateAdjacentRightPanelSurfaceStable = useStableCallback(
+    activateAdjacentRightPanelSurface,
+  );
   const toggleRightPanel = () => {
     if (!activeThreadRef) return;
     if (rightPanelOpen) {
@@ -364,10 +377,13 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     },
     "threadPanel.toggle": () => toggleThreadPanel(),
     "diff.toggle": () => onToggleDiff(),
+    "rightPanel.nextTab": () => activateAdjacentRightPanelSurface(1),
+    "rightPanel.previousTab": () => activateAdjacentRightPanelSurface(-1),
   } satisfies ChatShortcutCommands;
 
   return {
     shortcuts,
+    activateAdjacentRightPanelSurfaceStable,
     activateRightPanelSurfaceStable,
     addDeviceSurfaceStable,
     addDiffSurfaceStable,

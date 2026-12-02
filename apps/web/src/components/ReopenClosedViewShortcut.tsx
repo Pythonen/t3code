@@ -74,6 +74,8 @@ const PREVIEW_FORWARDED_COMMANDS = [
   "rightPanel.new",
   "rightPanel.close",
   "thread.copyReference",
+  "rightPanel.nextTab",
+  "rightPanel.previousTab",
   "preview.focusUrl",
   "preview.zoomIn",
   "preview.zoomOut",
