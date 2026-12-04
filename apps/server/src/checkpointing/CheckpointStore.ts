@@ -13,6 +13,7 @@ import type {
   VcsCheckpointRange,
   VcsPreparedRestore,
   VcsPrepareRestoreInput,
+  VcsReadCheckpointFilesInput,
 } from "../vcs/VcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
@@ -69,6 +70,8 @@ export interface ListAuthoredPathsInput {
   /** The refs' range as their capture returned it; the refs are then not read. */
   readonly range?: VcsCheckpointRange;
 }
+
+export type ReadCheckpointFilesInput = VcsReadCheckpointFilesInput;
 
 export interface DeleteCheckpointRefsInput {
   readonly cwd: string;
@@ -132,6 +135,13 @@ export class CheckpointStore extends Context.Service<
     readonly listAuthoredPaths: (
       input: ListAuthoredPathsInput,
     ) => Effect.Effect<ReadonlySet<string> | null, CheckpointStoreError>;
+
+    readonly readCheckpointFiles: (
+      input: ReadCheckpointFilesInput,
+    ) => Effect.Effect<
+      { readonly oldContents: string; readonly newContents: string },
+      CheckpointStoreError
+    >;
 
     readonly deleteCheckpointRefs: (
       input: DeleteCheckpointRefsInput,
@@ -287,6 +297,13 @@ export const make = Effect.gen(function* () {
     return yield* checkpoints.listCheckpointRefs(input);
   });
 
+  const readCheckpointFiles: CheckpointStore["Service"]["readCheckpointFiles"] = Effect.fn(
+    "CheckpointStore.readCheckpointFiles",
+  )(function* (input) {
+    const checkpoints = yield* resolveCheckpoints(input.cwd);
+    return yield* checkpoints.readCheckpointFiles(input);
+  });
+
   const deleteCheckpointRefs: CheckpointStore["Service"]["deleteCheckpointRefs"] = Effect.fn(
     "deleteCheckpointRefs",
   )(function* (input) {
@@ -311,6 +328,7 @@ export const make = Effect.gen(function* () {
     saveIndex,
     diffCheckpoints,
     listAuthoredPaths,
+    readCheckpointFiles,
     deleteCheckpointRefs,
   });
 });
