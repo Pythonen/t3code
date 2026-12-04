@@ -3662,6 +3662,16 @@ const layerWsRpc = (
                   }),
               ),
             ),
+          [ORCHESTRATION_V2_WS_METHODS.getTurnDiffFileContents]: (input) =>
+            checkpointDiffQuery.getTurnDiffFileContents(input).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new OrchestrationGetTurnDiffError({
+                    message: "Failed to load turn diff file contents",
+                    cause,
+                  }),
+              ),
+            ),
           [ORCHESTRATION_V2_WS_METHODS.getFullThreadDiff]: (input) =>
             checkpointDiffQuery.getFullThreadDiff(input).pipe(
               Effect.mapError(
