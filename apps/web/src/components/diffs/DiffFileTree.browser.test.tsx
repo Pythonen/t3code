@@ -79,3 +79,24 @@ it("keeps a collapsed parent folder from a later page collapsed after a remount 
   expect(findTreeRow("late/")).not.toBeNull();
   expect(findTreeRow("late/c/")).toBeNull();
 });
+
+it("edits its filter from the header, clears it on Escape, and says when nothing matches", async () => {
+  const changes: string[] = [];
+  await using _screen = await render(
+    <div className="flex h-[600px] flex-col">
+      <DiffFileTree
+        entries={[]}
+        onSelectFile={() => {}}
+        ariaLabel="Changed files"
+        filter="zzz"
+        onFilterChange={(value) => changes.push(value)}
+      />
+    </div>,
+  );
+  const filter = page.getByRole("searchbox", { name: "Filter changed files" });
+  await expect.element(filter).toHaveValue("zzz");
+  await expect.element(page.getByText("No changed files match.")).toBeVisible();
+  await userEvent.type(filter, "z");
+  await userEvent.keyboard("{Escape}");
+  expect(changes).toEqual(["zzzz", ""]);
+});
