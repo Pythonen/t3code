@@ -6,6 +6,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type {
   EnvironmentId,
+  OrchestrationGetTurnDiffFileContentsInput,
+  OrchestrationGetTurnDiffFileContentsResult,
   PullRequestDiffFileContentsInput,
   PullRequestDiffFileContentsResult,
   PullRequestRef,
@@ -37,6 +39,23 @@ type GetDiffFileContents<E> = (request: {
   readonly environmentId: EnvironmentId;
   readonly input: ReviewDiffFileContentsInput;
 }) => Promise<AtomCommandResult<ReviewDiffFileContentsResult, E>>;
+
+type GetTurnDiffFileContents<E> = (request: {
+  readonly environmentId: EnvironmentId;
+  readonly input: OrchestrationGetTurnDiffFileContentsInput;
+}) => Promise<AtomCommandResult<OrchestrationGetTurnDiffFileContentsResult, E>>;
+
+interface TurnDiffFileContentsSource {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: OrchestrationGetTurnDiffFileContentsInput["threadId"];
+  readonly fromTurnCount: number;
+  readonly toTurnCount: number;
+  readonly cacheKey: string;
+  /** A tracked repository's file, as the turn diff names it from the thread's folder. */
+  readonly repositoryFile: (
+    path: string,
+  ) => { readonly repositoryPath: string; readonly path: string } | null;
+}
 
 type GetPullRequestDiffFileContents<E> = (request: {
   readonly environmentId: EnvironmentId;
@@ -159,6 +178,35 @@ export function createGitDiffFileContentsLoader<E>(
         headRef: source.headRef,
         oldPath,
         newPath,
+      },
+    });
+    if (result._tag !== "Success") {
+      throw squashAtomCommandFailure(result);
+    }
+    return result.value;
+  }, source.cacheKey);
+}
+
+export function createTurnDiffFileContentsLoader<E>(
+  getTurnDiffFileContents: GetTurnDiffFileContents<E>,
+  source: TurnDiffFileContentsSource,
+): FileDiffContentsLoader {
+  return createDiffFileContentsLoader(async ({ changeType, oldPath, newPath }) => {
+    const repositoryFile = source.repositoryFile(newPath);
+    const result = await getTurnDiffFileContents({
+      environmentId: source.environmentId,
+      input: {
+        threadId: source.threadId,
+        fromTurnCount: source.fromTurnCount,
+        toTurnCount: source.toTurnCount,
+        changeType,
+        ...(repositoryFile === null
+          ? { oldPath, newPath }
+          : {
+              repositoryPath: repositoryFile.repositoryPath,
+              oldPath: source.repositoryFile(oldPath)?.path ?? oldPath,
+              newPath: repositoryFile.path,
+            }),
       },
     });
     if (result._tag !== "Success") {

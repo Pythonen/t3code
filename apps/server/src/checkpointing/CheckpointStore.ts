@@ -4,7 +4,11 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import type { CheckpointStoreError } from "./Errors.ts";
-import type { VcsCheckpointOps, VcsCheckpointRange } from "../vcs/VcsDriver.ts";
+import type {
+  VcsCheckpointOps,
+  VcsCheckpointRange,
+  VcsReadCheckpointFilesInput,
+} from "../vcs/VcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 
 export interface CaptureCheckpointInput {
@@ -63,6 +67,8 @@ export interface ListAuthoredPathsInput {
   readonly range?: VcsCheckpointRange;
 }
 
+export type ReadCheckpointFilesInput = VcsReadCheckpointFilesInput;
+
 export interface DeleteCheckpointRefsInput {
   readonly cwd: string;
   readonly checkpointRefs: ReadonlyArray<CheckpointRef>;
@@ -109,6 +115,13 @@ export class CheckpointStore extends Context.Service<
     readonly listAuthoredPaths: (
       input: ListAuthoredPathsInput,
     ) => Effect.Effect<ReadonlySet<string> | null, CheckpointStoreError>;
+
+    readonly readCheckpointFiles: (
+      input: ReadCheckpointFilesInput,
+    ) => Effect.Effect<
+      { readonly oldContents: string; readonly newContents: string },
+      CheckpointStoreError
+    >;
 
     readonly deleteCheckpointRefs: (
       input: DeleteCheckpointRefsInput,
@@ -198,6 +211,13 @@ export const make = Effect.gen(function* () {
     return yield* checkpoints.listAuthoredPaths(input);
   });
 
+  const readCheckpointFiles: CheckpointStore["Service"]["readCheckpointFiles"] = Effect.fn(
+    "CheckpointStore.readCheckpointFiles",
+  )(function* (input) {
+    const checkpoints = yield* resolveCheckpoints(input.cwd);
+    return yield* checkpoints.readCheckpointFiles(input);
+  });
+
   const deleteCheckpointRefs: CheckpointStore["Service"]["deleteCheckpointRefs"] = Effect.fn(
     "deleteCheckpointRefs",
   )(function* (input) {
@@ -216,6 +236,7 @@ export const make = Effect.gen(function* () {
     restoreCheckpoint,
     diffCheckpoints,
     listAuthoredPaths,
+    readCheckpointFiles,
     deleteCheckpointRefs,
   });
 });

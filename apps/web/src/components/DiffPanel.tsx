@@ -129,11 +129,15 @@ import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { useEnvironmentQuery, useEnvironmentQueryRefresh } from "../state/query";
 import { useAtomCommand } from "../state/use-atom-command";
 import { serverEnvironment } from "../state/server";
+import { orchestrationEnvironment } from "../state/orchestration";
 import { reviewEnvironment } from "../state/review";
 import { filesystemEnvironment } from "../state/filesystem";
 import { vcsEnvironment } from "../state/vcs";
 import { buildBaseRefChoices, filterBaseRefChoices } from "../lib/baseRefChoices";
-import { createGitDiffFileContentsLoader } from "../lib/diffFileContents";
+import {
+  createGitDiffFileContentsLoader,
+  createTurnDiffFileContentsLoader,
+} from "../lib/diffFileContents";
 
 import { observeIntersection } from "~/lib/observeIntersection";
 import { useReviewFilePatches } from "./diffs/useReviewFilePatches";
@@ -349,6 +353,7 @@ export default function DiffPanel({
     serverConfig?.availableEditors ?? [],
   );
   const getDiffFileContents = useAtomCommand(reviewEnvironment.diffFileContents);
+  const getTurnDiffFileContents = useAtomCommand(orchestrationEnvironment.turnDiffFileContents);
   const atomRegistry = useContext(RegistryContext);
   const gitStatusScopeKey =
     activeThread !== null && activeThread !== undefined && activeCwd != null
@@ -858,7 +863,20 @@ export default function DiffPanel({
           headRef: selectedGitSource.headRef,
           cacheKey: selectedGitSource.diffHash,
         })
-      : undefined;
+      : activeThread && activeThreadId && selectedTurn && selectedCheckpointRange && canReadFiles
+        ? createTurnDiffFileContentsLoader(getTurnDiffFileContents, {
+            environmentId: activeThread.environmentId,
+            threadId: activeThreadId,
+            ...selectedCheckpointRange,
+            cacheKey: `turn:${selectedTurn.runId}:${selectedTurn.checkpointRef}`,
+            repositoryFile: (filePath) => {
+              const match = repositorySectionForPath(repositorySections, filePath);
+              return match?.section.repositoryPath
+                ? { repositoryPath: match.section.repositoryPath, path: match.path }
+                : null;
+            },
+          })
+        : undefined;
   const loadDiffFiles: FileDiffContentsLoader = useStableCallback(async (fileDiff) => {
     if (!currentLoadDiffFiles) {
       throw new Error(gt`Diff file contents are unavailable for this selection.`);

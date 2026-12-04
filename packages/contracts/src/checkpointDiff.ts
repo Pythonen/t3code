@@ -3,6 +3,7 @@ import * as SchemaIssue from "effect/SchemaIssue";
 import * as Struct from "effect/Struct";
 
 import { NonNegativeInt, ThreadId, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import { ReviewDiffChangeType } from "./review.ts";
 
 /** Ends a checkpoint diff the server cut off at its output size limit. */
 export const CHECKPOINT_DIFF_TRUNCATED_MARKER = "\n\n[truncated]";
@@ -55,6 +56,29 @@ export type OrchestrationGetTurnDiffInput = typeof OrchestrationGetTurnDiffInput
 
 export const OrchestrationGetTurnDiffResult = ThreadTurnDiff;
 export type OrchestrationGetTurnDiffResult = typeof OrchestrationGetTurnDiffResult.Type;
+
+/** One file's full contents at both ends of a turn diff, so its unchanged lines can expand. */
+export const OrchestrationGetTurnDiffFileContentsInput = TurnCountRange.mapFields(
+  Struct.assign({
+    threadId: ThreadId,
+    /** A tracked repository's `repositoryPath` from the turn diff; absent for the thread folder. */
+    repositoryPath: Schema.optionalKey(TrimmedNonEmptyString),
+    changeType: ReviewDiffChangeType,
+    /** Paths as the turn diff's patch names them. */
+    oldPath: Schema.NonEmptyString,
+    newPath: Schema.NonEmptyString,
+  }),
+  { unsafePreserveChecks: true },
+);
+export type OrchestrationGetTurnDiffFileContentsInput =
+  typeof OrchestrationGetTurnDiffFileContentsInput.Type;
+
+export const OrchestrationGetTurnDiffFileContentsResult = Schema.Struct({
+  oldContents: Schema.String,
+  newContents: Schema.String,
+});
+export type OrchestrationGetTurnDiffFileContentsResult =
+  typeof OrchestrationGetTurnDiffFileContentsResult.Type;
 
 export const OrchestrationGetFullThreadDiffInput = Schema.Struct({
   threadId: ThreadId,

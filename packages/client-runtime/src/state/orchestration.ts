@@ -187,6 +187,15 @@ export function createOrchestrationEnvironmentAtoms<R, E>(
       tag: ORCHESTRATION_V2_WS_METHODS.getTurnDiff,
       ...onCheckpointDiffAnswer,
     }),
+    // A turn diff file's full contents, read when its unchanged lines first expand.
+    turnDiffFileContents: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:orchestration:turn-diff-file-contents",
+      tag: ORCHESTRATION_V2_WS_METHODS.getTurnDiffFileContents,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => JSON.stringify([environmentId, input]),
+      },
+    }),
     workflowScript: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:orchestration:workflow-script",
       tag: ORCHESTRATION_V2_WS_METHODS.getWorkflowScript,

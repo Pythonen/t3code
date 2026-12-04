@@ -2737,6 +2737,44 @@ export const makeVcsDriverShape = Effect.fn("makeGitVcsDriverShape")(function* (
       return result.stdout;
     }),
 
+    readCheckpointFiles: Effect.fn("GitVcsDriver.checkpoints.readCheckpointFiles")(
+      function* (input) {
+        const operation = "GitVcsDriver.checkpoints.readCheckpointFiles";
+        const readAt = (revision: string, filePath: string | null) =>
+          filePath === null
+            ? Effect.succeed("")
+            : execute({
+                operation,
+                cwd: input.cwd,
+                // Checkpoint patches name files from the repository root, like `rev:path`.
+                args: ["show", "--end-of-options", `${revision}^{commit}:${filePath}`],
+                maxOutputBytes: VcsDriver.CHECKPOINT_FILE_MAX_OUTPUT_BYTES,
+                outputMode: "error",
+              }).pipe(
+                Effect.flatMap((result) =>
+                  result.stdout.includes("\0")
+                    ? Effect.fail(
+                        new VcsProcessExitError({
+                          operation,
+                          command: "git show",
+                          cwd: input.cwd,
+                          exitCode: 0,
+                          detail: `Cannot expand binary file '${filePath}'.`,
+                        }),
+                      )
+                    : Effect.succeed(result.stdout),
+                ),
+              );
+        // The same start the diff compares from, so the contents reproduce its hunks.
+        const fromRevision = yield* resolveTurnStart(input);
+        const [oldContents, newContents] = yield* Effect.all(
+          [readAt(fromRevision, input.oldPath), readAt(input.toCheckpointRef, input.newPath)],
+          { concurrency: 2 },
+        );
+        return { oldContents, newContents };
+      },
+    ),
+
     listAuthoredPaths: Effect.fn("GitVcsDriver.checkpoints.listAuthoredPaths")(function* (input) {
       const operation = "GitVcsDriver.checkpoints.listAuthoredPaths";
       const { turnStart, to, capturedAt, startHead, endHead } =

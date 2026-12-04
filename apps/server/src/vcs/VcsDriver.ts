@@ -87,6 +87,18 @@ export interface VcsListAuthoredPathsInput {
   readonly range?: VcsCheckpointRange;
 }
 
+export interface VcsReadCheckpointFilesInput {
+  readonly cwd: string;
+  readonly fromCheckpointRef: CheckpointRef;
+  readonly toCheckpointRef: CheckpointRef;
+  /** Repository-relative paths; null for the side the file is absent from. */
+  readonly oldPath: string | null;
+  readonly newPath: string | null;
+}
+
+/** Largest file a diff expands to its full contents. */
+export const CHECKPOINT_FILE_MAX_OUTPUT_BYTES = 1024 * 1024;
+
 export interface VcsDeleteCheckpointRefsInput {
   readonly cwd: string;
   readonly checkpointRefs: ReadonlyArray<CheckpointRef>;
@@ -135,6 +147,10 @@ export interface VcsCheckpointOps {
   readonly listAuthoredPaths: (
     input: VcsListAuthoredPathsInput,
   ) => Effect.Effect<ReadonlySet<string> | null, VcsError>;
+  /** A file at both ends of a checkpoint diff, read from the same commits the diff compares. */
+  readonly readCheckpointFiles: (
+    input: VcsReadCheckpointFilesInput,
+  ) => Effect.Effect<{ readonly oldContents: string; readonly newContents: string }, VcsError>;
   readonly deleteCheckpointRefs: (
     input: VcsDeleteCheckpointRefsInput,
   ) => Effect.Effect<void, VcsError>;

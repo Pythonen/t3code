@@ -1,9 +1,12 @@
 import type { FileDiffMetadata } from "@pierre/diffs";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createGitDiffFileContentsLoader } from "./diffFileContents";
+import {
+  createGitDiffFileContentsLoader,
+  createTurnDiffFileContentsLoader,
+} from "./diffFileContents";
 import { getRenderablePatch } from "./diffRendering";
 
 const originalLines = Array.from({ length: 40 }, (_, index) => `line ${index + 1}`);
@@ -104,5 +107,58 @@ describe("createGitDiffFileContentsLoader", () => {
     )(parsePartialFileDiff(patch));
 
     expect(loaded.oldFile?.contents).toBe("a\nb\n  c\nd\ne");
+  });
+});
+
+describe("createTurnDiffFileContentsLoader", () => {
+  const turnLoader = (requests: unknown[]) =>
+    createTurnDiffFileContentsLoader(
+      async (request) => {
+        requests.push(request.input);
+        return AsyncResult.success({
+          oldContents: toContents(originalLines),
+          newContents: toContents(changedLines),
+        });
+      },
+      {
+        environmentId: EnvironmentId.make("environment-turn-contents-test"),
+        threadId: ThreadId.make("thread-turn-contents-test"),
+        fromTurnCount: 2,
+        toTurnCount: 3,
+        cacheKey: "turn:run-3",
+        repositoryFile: (path) =>
+          path.startsWith("packages/ui/")
+            ? { repositoryPath: "/work/ui", path: path.slice("packages/ui/".length) }
+            : null,
+      },
+    );
+
+  it("asks for the thread folder's file by the patch's path", async () => {
+    const requests: unknown[] = [];
+    const loaded = await turnLoader(requests)(partialFileDiff());
+    expect(loaded.newFile?.contents).toBe(toContents(changedLines));
+    expect(requests).toEqual([
+      {
+        threadId: "thread-turn-contents-test",
+        fromTurnCount: 2,
+        toTurnCount: 3,
+        changeType: "change",
+        oldPath: "src/file01.ts",
+        newPath: "src/file01.ts",
+      },
+    ]);
+  });
+
+  it("asks a tracked repository for its file by the repository's own path", async () => {
+    const requests: unknown[] = [];
+    const fileDiff = partialFileDiff();
+    await turnLoader(requests)({ ...fileDiff, name: "packages/ui/src/file01.ts" });
+    expect(requests).toEqual([
+      expect.objectContaining({
+        repositoryPath: "/work/ui",
+        oldPath: "src/file01.ts",
+        newPath: "src/file01.ts",
+      }),
+    ]);
   });
 });
