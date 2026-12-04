@@ -2,7 +2,7 @@ import type { GitStatusEntry } from "@pierre/trees";
 import { FileTree, useFileTree } from "@pierre/trees/react";
 import { T, useGT } from "gt-react";
 import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useTheme } from "~/hooks/useTheme";
@@ -18,6 +18,7 @@ import {
   setAllDirectoriesExpanded,
   subscribeOncePerTask,
 } from "../files/fileTreeExpansion";
+import { FileSearchField } from "../files/FileSearchField";
 import { Button } from "../ui/button";
 import {
   buildDiffFileTreeUpdates,
@@ -45,6 +46,10 @@ interface DiffFileTreeProps {
   readonly headerAccessory?: ReactNode;
   readonly footer?: ReactNode;
   readonly className?: string;
+  /** Narrows the tree, and the caller's diff, to paths containing this text. */
+  readonly filter?: string;
+  readonly onFilterChange?: (value: string) => void;
+  readonly filterInputRef?: Ref<HTMLInputElement>;
 }
 
 export function DiffFileTree({
@@ -57,6 +62,9 @@ export function DiffFileTree({
   headerAccessory,
   footer,
   className,
+  filter,
+  onFilterChange,
+  filterInputRef,
 }: DiffFileTreeProps) {
   const gt = useGT();
   const { resolvedTheme } = useTheme();
@@ -230,15 +238,32 @@ export function DiffFileTree({
   }, [model, presented, revealRequestId, selectedPath]);
 
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col bg-background", className)}>
+    <div
+      className={cn("flex min-h-0 flex-1 flex-col bg-background", className)}
+      data-diff-file-tree
+    >
       <div
         className="flex h-10 min-h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-background px-2 text-xs text-muted-foreground in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7 in-data-[preview-panel-mode=inline]:border-b-transparent"
         data-surface-subheader
       >
-        <span className="px-1 font-medium text-foreground">
-          <T>Files</T>
+        {filter !== undefined && onFilterChange ? (
+          <FileSearchField
+            ref={filterInputRef ?? null}
+            name="diff-files-filter"
+            ariaLabel={gt("Filter changed files")}
+            placeholder={gt("Filter files")}
+            value={filter}
+            onValueChange={onFilterChange}
+            onClose={() => onFilterChange("")}
+          />
+        ) : (
+          <span className="px-1 font-medium text-foreground">
+            <T>Files</T>
+          </span>
+        )}
+        <span className={cn("tabular-nums", filter === undefined && "ml-auto")}>
+          {entries.length}
         </span>
-        <span className="ml-auto tabular-nums">{entries.length}</span>
         {headerAccessory}
         {directoryPaths.length > 0 ? (
           <SharedTooltipTrigger
@@ -265,6 +290,11 @@ export function DiffFileTree({
           </SharedTooltipTrigger>
         ) : null}
       </div>
+      {filter?.trim() && entries.length === 0 ? (
+        <p className="px-3 py-2 text-xs text-muted-foreground">
+          <T>No changed files match.</T>
+        </p>
+      ) : null}
       <FileTree
         model={model}
         aria-label={ariaLabel}

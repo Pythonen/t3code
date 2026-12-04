@@ -24810,5 +24810,8 @@
   "5343a6d5a58c9fee": "Najpierw otwieraj aktywnych subagentów i powiązane pull requesty. Poza tym otwieraj Zmiany dla edycji w co najmniej 3 plikach lub 50 wierszach.",
   "03f05e395eb0ecad": "proaktywnie automatycznie otwórz subagenci agenci diff pull request pr prawy panel agent zakończenie",
   "53350ede5ee2dde0": "Prawy panel: Następna karta",
-  "df4eabf46682c474": "Prawy panel: Poprzednia karta"
+  "df4eabf46682c474": "Prawy panel: Poprzednia karta",
+  "8cf0185b8f9ec91f": "Filtruj zmienione pliki",
+  "e8cc4db7d64705f9": "Filtruj pliki",
+  "62973032ce0f001c": "Brak pasujących zmienionych plików."
 }

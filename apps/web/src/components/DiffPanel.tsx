@@ -30,7 +30,15 @@ import {
   ChevronsUpDownIcon,
 } from "lucide-react";
 import * as Schema from "effect/Schema";
-import { memo, type MouseEvent, useContext, useEffect, useRef, useState } from "react";
+import {
+  memo,
+  type MouseEvent,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { useCodeViewFileReveal } from "./diffs/useCodeViewFileReveal";
 import { useCodeViewScrollRestore } from "./diffs/useCodeViewScrollRestore";
 import { useFilesystemReadAccess } from "~/state/filesystem";
@@ -98,6 +106,7 @@ import { useDiffWorkerPool, useDiffWorkerPoolReady } from "./DiffWorkerPoolProvi
 import { DiffStatLabel } from "./chat/DiffStatLabel";
 import { AnnotatableCodeView, type AnnotatableCodeViewHandle } from "./diffs/AnnotatableCodeView";
 import { DiffFileTree } from "./diffs/DiffFileTree";
+import { subscribePreviewAction } from "./preview/previewActionBus";
 import { FileExplorerPane } from "./files/FileExplorerPane";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
@@ -308,6 +317,8 @@ export default function DiffPanel({
     Schema.Boolean,
   );
   const [hideTestFiles, setHideTestFiles] = useHideTestFiles();
+  const [fileFilter, setFileFilter] = useState("");
+  const fileFilterInputRef = useRef<HTMLInputElement>(null);
   const [baseRefQuery, setBaseRefQuery] = useState("");
   const [baseRefPickerOpen, setBaseRefPickerOpen] = useState(false);
   // The open commit menu keeps the list it opened with, so rows do not move under the pointer.
@@ -1005,10 +1016,14 @@ export default function DiffPanel({
   const testFileCount = renderableFiles.filter((file) =>
     isTestChangedFile(resolveFileDiffPath(file)),
   ).length;
+  // The filter lives in the file tree, so a hidden tree filters nothing.
+  const fileFilterQuery = fileTreeOpen ? fileFilter.trim().toLowerCase() : "";
   // Hiding is display-only: lazy loading indexes into the full list. A requested file stays visible.
   const isFileShown = (file: FileDiffMetadata) => {
     const path = resolveFileDiffPath(file);
-    return !hideTestFiles || path === selectedFilePath || !isTestChangedFile(path);
+    if (path === selectedFilePath) return true;
+    if (hideTestFiles && isTestChangedFile(path)) return false;
+    return fileFilterQuery === "" || path.toLowerCase().includes(fileFilterQuery);
   };
   const shownFileEntries = renderableFileEntries.filter(({ fileDiff }) => isFileShown(fileDiff));
   const shownFileKeys = shownFileEntries.map((file) => file.fileKey);
@@ -1065,10 +1080,29 @@ export default function DiffPanel({
     !isRefreshingDiff && remainingFileCount === 0,
     remainingFileCount > 0 ? loadNextFiles : null,
   );
+  const codeViewHandleRef = useRef<AnnotatableCodeViewHandle | null>(null);
   const attachCodeView = useStableCallback((handle: AnnotatableCodeViewHandle | null) => {
+    codeViewHandleRef.current = handle;
     codeViewScroll.attach(handle);
     codeViewReveal.attach(handle);
   });
+  // Mod+F with focus in the right panel arrives as the panel find action, not as a key the code
+  // view's own find binding sees. From the file tree it filters files; elsewhere it finds text.
+  const onPanelAction = useEffectEvent((action: string) => {
+    if (action !== "find") return;
+    const focused = document.activeElement;
+    if (fileTreeOpen && focused?.closest("[data-diff-file-tree]")) {
+      fileFilterInputRef.current?.focus();
+      fileFilterInputRef.current?.select();
+      return;
+    }
+    codeViewHandleRef.current?.openSearch({ mode: "find", scope: "all" });
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to the right panel's find action while this diff is the visible tab
+  useEffect(() => {
+    if (!visible) return;
+    return subscribePreviewAction(onPanelAction);
+  }, [visible]);
   const flushCodeView = useStableCallback(() => {
     codeViewScroll.flush();
     codeViewReveal.flush();
@@ -2112,6 +2146,9 @@ export default function DiffPanel({
                       selectedPath={selectedFilePath}
                       revealRequestId={selectedFileRevealRequestId}
                       onSelectFile={revealDiffFile}
+                      filter={fileFilter}
+                      onFilterChange={setFileFilter}
+                      filterInputRef={fileFilterInputRef}
                     />
                   </FileExplorerPane>
                 ) : null}

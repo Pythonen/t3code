@@ -170,11 +170,22 @@ vi.mock(import("~/assets/assetUrls"), async (original) => ({
     };
   },
 }));
-vi.mock("./diffs/DiffFileTree", () => ({ DiffFileTree: () => null }));
+vi.mock("./diffs/DiffFileTree", () => ({
+  DiffFileTree: (props: { filter?: string; onFilterChange?: (value: string) => void }) =>
+    props.filter === undefined ? null : (
+      <input
+        type="search"
+        aria-label="Filter changed files"
+        value={props.filter}
+        onChange={(event) => props.onFilterChange?.(event.target.value)}
+      />
+    ),
+}));
 vi.mock("./DiffFilePathCopyButton", () => ({ DiffFilePathCopyButton: () => null }));
 
 import DiffPanel from "./DiffPanel";
 import { useComposerDraftStore } from "~/composerDraftStore";
+import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { useDiffPanelSessionStore, useDiffPanelStore } from "~/diffPanelStore";
 import { selectThreadRightPanelState, useRightPanelStore } from "~/rightPanelStore";
 
@@ -504,6 +515,114 @@ it("lands the latest turn on the last one that changed files", async () => {
   await userEvent.click(page.getByRole("menuitemradio", { name: "Latest turn" }));
   await expect.element(screen.getByText("Latest turn", { exact: true })).toBeVisible();
   expect(state.checkpointDiffScope).toBe("turn:run-2");
+});
+
+function twoFileTurn(context: { threadRef: ScopedThreadRef }) {
+  state.checkpoints = [
+    {
+      runId: "run",
+      checkpointTurnCount: 1,
+      checkpointRef: "ref",
+      status: "ready",
+      files: [],
+      assistantMessageId: null,
+      completedAt: "2026-01-01T00:00:00Z",
+    },
+  ];
+  const file = (path: string, line: string) =>
+    `diff --git a/${path} b/${path}\nnew file mode 100644\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1 @@\n+${line}\n`;
+  state.checkpointDiff = {
+    diff: file("src/alpha.ts", "const first = 1;") + file("src/beta.ts", "const needle = 2;"),
+  };
+  useDiffPanelStore.getState().selectTurn(context.threadRef, RunId.make("run"));
+}
+
+it("filters the changed files and their diffs by path from the file tree", async () => {
+  using context = setup("origin/orphan");
+  using _fileTree = {
+    [Symbol.dispose]() {
+      window.localStorage.removeItem("t3code.diffFileTreeOpen");
+    },
+  };
+  twoFileTurn(context);
+  await using screen = await render(
+    <RegistryContext.Provider value={context.registry}>
+      <div style={{ height: 600, width: 900, display: "flex", flexDirection: "column" }}>
+        <DiffPanel composerDraftTarget={context.threadRef} workspaceMutationId={null} visible />
+      </div>
+    </RegistryContext.Provider>,
+  );
+  const alpha = screen.getByRole("button", { name: "Collapse src/alpha.ts", exact: true });
+  const beta = screen.getByRole("button", { name: "Collapse src/beta.ts", exact: true });
+  await expect.element(alpha).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Show file tree", exact: true }));
+  const filter = screen.getByRole("searchbox", { name: "Filter changed files" });
+  await userEvent.fill(filter, "BETA");
+  await expect.element(alpha).not.toBeInTheDocument();
+  await expect.element(beta).toBeVisible();
+  // Hiding the tree hides its filter, so it stops narrowing the diff.
+  await userEvent.click(screen.getByRole("button", { name: "Hide file tree", exact: true }));
+  await expect.element(alpha).toBeVisible();
+});
+
+it("opens text find over the diff for the right panel's find action", async () => {
+  using context = setup("origin/orphan");
+  twoFileTurn(context);
+  await using screen = await render(
+    <RegistryContext.Provider value={context.registry}>
+      <div style={{ height: 600, display: "flex", flexDirection: "column" }}>
+        <DiffPanel composerDraftTarget={context.threadRef} workspaceMutationId={null} visible />
+      </div>
+    </RegistryContext.Provider>,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Collapse src/beta.ts", exact: true }))
+    .toBeVisible();
+  dispatchPreviewAction("find");
+  await vi.waitFor(() => {
+    const input = deepActiveElement();
+    expect(input).toBeInstanceOf(HTMLInputElement);
+  });
+});
+
+function deepActiveElement(): Element | null {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+// Paths as git's numstat reports them; the parsed patch keeps their edge whitespace.
+it.each([
+  { path: " leading.ts", name: " leading.ts" },
+  { path: "src/trailing.ts ", name: "src/trailing.ts " },
+])("reveals the turn file $path picked from the changed files", async ({ path, name }) => {
+  using context = setup("origin/orphan");
+  state.diffFilesCollapsed = true;
+  state.checkpoints = [
+    {
+      runId: "run",
+      checkpointTurnCount: 1,
+      checkpointRef: "ref",
+      status: "ready",
+      files: [],
+      assistantMessageId: null,
+      completedAt: "2026-01-01T00:00:00Z",
+    },
+  ];
+  state.checkpointDiff = {
+    diff: `diff --git a/${path} b/${path}\nnew file mode 100644\n--- /dev/null\n+++ b/${path}\t\n@@ -0,0 +1 @@\n+revealed\n`,
+  };
+  useDiffPanelStore.getState().selectTurn(context.threadRef, RunId.make("run"), path);
+  await using screen = await render(
+    <RegistryContext.Provider value={context.registry}>
+      <div style={{ height: 600, display: "flex", flexDirection: "column" }}>
+        <DiffPanel composerDraftTarget={context.threadRef} workspaceMutationId={null} visible />
+      </div>
+    </RegistryContext.Provider>,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: `Collapse ${name}`, exact: true }))
+    .toHaveAttribute("aria-expanded", "true");
 });
 
 it("opens a tool call diff expanded and uses the path its agent recorded", async () => {
