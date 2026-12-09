@@ -316,12 +316,12 @@ export function useGoToDefinition(input: {
         .show(
           selection !== null
             ? [
-                { id: "explain", label: gt("Explain") },
-                { id: "copy", label: gt("Copy") },
+                { id: "explain", label: gt`Explain` },
+                { id: "copy", label: gt`Copy` },
               ]
             : [
-                { id: "definition", label: gt("Go to Definition") },
-                { id: "references", label: gt("Find All References") },
+                { id: "definition", label: gt`Go to Definition` },
+                { id: "references", label: gt`Find All References` },
               ],
           { x: event.clientX, y: event.clientY },
           contextMenuSourceOf(event),
@@ -495,16 +495,16 @@ function DefinitionPicker(props: PanelProps) {
   if (onlyMatch !== undefined) return null;
   return (
     <CodePeek
-      title={gt("Definitions of {name}", { name: lookup.name })}
+      title={gt`Definitions of ${{ name: lookup.name }}`}
       name={lookup.name}
       locations={matches}
       status={
         isPending
-          ? gt("Finding {name}…", { name: lookup.name })
+          ? gt`Finding ${{ name: lookup.name }}…`
           : error !== null
             ? error
             : matches.length === 0
-              ? gt("No definition found for {name}", { name: lookup.name })
+              ? gt`No definition found for ${{ name: lookup.name }}`
               : null
       }
       anchor={lookup}
@@ -575,22 +575,19 @@ function ReferencesPeek(props: PanelProps) {
 
   return (
     <CodePeek
-      title={gt("References to {name} ({count})", {
-        name: lookup.name,
-        count: references.length,
-      })}
+      title={gt`References to ${{ name: lookup.name }} (${{ count: references.length }})`}
       name={lookup.name}
       locations={references}
       status={
         isPending && references.length === 0
-          ? gt("Finding {name}…", { name: lookup.name })
+          ? gt`Finding ${{ name: lookup.name }}…`
           : error !== null
             ? error
             : references.length === 0
-              ? gt("No references found for {name}", { name: lookup.name })
+              ? gt`No references found for ${{ name: lookup.name }}`
               : null
       }
-      note={indexing ? gt("Indexing…") : null}
+      note={indexing ? gt`Indexing…` : null}
       anchor={lookup}
       environmentId={props.environmentId}
       cwd={props.cwd}

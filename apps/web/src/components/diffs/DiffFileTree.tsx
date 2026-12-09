@@ -250,8 +250,8 @@ export function DiffFileTree({
           <FileSearchField
             ref={filterInputRef ?? null}
             name="diff-files-filter"
-            ariaLabel={gt("Filter changed files")}
-            placeholder={gt("Filter files")}
+            ariaLabel={gt`Filter changed files`}
+            placeholder={gt`Filter files`}
             value={filter}
             onValueChange={onFilterChange}
             onClose={() => onFilterChange("")}
