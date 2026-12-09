@@ -47,7 +47,7 @@ export function useOpenThreadServerShortcut(input: {
         stackedThreadToast({
           type: "info",
           title: m(msg("No web dev server is running in this thread.")),
-          ...(others === "" ? {} : { description: m(msg("Running: {ports}", { ports: others })) }),
+          ...(others === "" ? {} : { description: m(msg`Running: ${{ ports: others }}`) }),
         }),
       );
       return;
