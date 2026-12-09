@@ -39785,22 +39785,59 @@
   "af82430ae1f4707a": "Benachrichtigen, wenn eine Maschine beitreten möchte. Wenn du die Benachrichtigung schließt oder die Anfrage ablehnst, erhältst du 24 Stunden lang keine neuen Benachrichtigungen.",
   "01a419e11bbdf6df": "Maschine hinzufügen",
   "db97f5806fa2df30": "Gemeldeter Name",
-  "9c01631a094b1009": "Thread: Lokalen Server im Browser öffnen",
-  "0a3312467402cfd5": "In diesem Thread läuft kein Web-Dev-Server.",
-  "9c4c35b1c01686fe": "Läuft: {ports}",
-  "d920383a072639ee": "Definitionen von {name}",
-  "55dde960188bdaa3": "{name} wird gesucht…",
-  "46b3874bee739749": "Keine Definition für {name} gefunden",
-  "420c59b8e1bacf13": "Verweise auf {name} ({count})",
-  "20917eb8a21244be": "Keine Verweise auf {name} gefunden",
-  "f6e9581cba3467fa": "Indizierung…",
-  "49a164e0e78f6e2e": "Zur Definition wechseln",
-  "36850dbab31cb4d9": "Alle Verweise suchen",
-  "af8c02b07395b875": "Erklären",
-  "322cc6332e5fe29d": "Nach Anbieter-Updates suchen",
-  "53350ede5ee2dde0": "Rechter Bereich: Nächster Tab",
-  "df4eabf46682c474": "Rechter Bereich: Vorheriger Tab",
-  "8cf0185b8f9ec91f": "Geänderte Dateien filtern",
-  "e8cc4db7d64705f9": "Dateien filtern",
-  "62973032ce0f001c": "Keine geänderten Dateien gefunden."
+  "62973032ce0f001c": "Keine geänderten Dateien gefunden.",
+  "0beb99772ad1d4af": "In diesem Thread läuft kein Web-Dev-Server.",
+  "563231daca2dfe31": [
+    "Läuft: ",
+    [
+      "ports"
+    ]
+  ],
+  "977dc9dcf9c6d740": "Geänderte Dateien filtern",
+  "88e9bcc48e0e7c11": "Dateien filtern",
+  "372def6239177529": "Erklären",
+  "e950ef87e10b07f1": "Zur Definition wechseln",
+  "2c3299001af2af03": "Alle Verweise suchen",
+  "201b25752f841b86": [
+    "Definitionen von ",
+    [
+      "name"
+    ]
+  ],
+  "39742b85ccb68c4b": [
+    [
+      "name"
+    ],
+    " wird gesucht…"
+  ],
+  "8b5a3e16b23919c1": [
+    "Keine Definition für ",
+    [
+      "name"
+    ],
+    " gefunden"
+  ],
+  "ce5c9c86d7551978": [
+    "Verweise auf ",
+    [
+      "name"
+    ],
+    " (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "4665ec8911741198": [
+    "Keine Verweise auf ",
+    [
+      "name"
+    ],
+    " gefunden"
+  ],
+  "7cda897e98067056": "Indizierung…",
+  "f18fde431c3ec93c": "Rechter Bereich: Nächster Tab",
+  "8c117b4e86e97e74": "Rechter Bereich: Vorheriger Tab",
+  "6fcbd09208936061": "Thread: Lokalen Server im Browser öffnen",
+  "f0971021a5941415": "Nach Anbieter-Updates suchen"
 }

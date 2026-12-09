@@ -47281,9 +47281,58 @@
   "af82430ae1f4707a": "Wyświetl powiadomienie, gdy maszyna poprosi o dołączenie. Zamknięcie powiadomienia lub odrzucenie prośby wycisza nowe powiadomienia na 24 godziny.",
   "01a419e11bbdf6df": "Dodaj maszynę",
   "db97f5806fa2df30": "Zgłoszona nazwa",
-  "53350ede5ee2dde0": "Prawy panel: Następna karta",
-  "df4eabf46682c474": "Prawy panel: Poprzednia karta",
-  "8cf0185b8f9ec91f": "Filtruj zmienione pliki",
-  "e8cc4db7d64705f9": "Filtruj pliki",
-  "62973032ce0f001c": "Brak pasujących zmienionych plików."
+  "62973032ce0f001c": "Brak pasujących zmienionych plików.",
+  "0beb99772ad1d4af": "W tym wątku nie działa żaden serwer deweloperski aplikacji webowej.",
+  "563231daca2dfe31": [
+    "Działające: ",
+    [
+      "ports"
+    ]
+  ],
+  "977dc9dcf9c6d740": "Filtruj zmienione pliki",
+  "88e9bcc48e0e7c11": "Filtruj pliki",
+  "372def6239177529": "Wyjaśnij",
+  "e950ef87e10b07f1": "Przejdź do definicji",
+  "2c3299001af2af03": "Znajdź wszystkie odwołania",
+  "201b25752f841b86": [
+    "Definicje ",
+    [
+      "name"
+    ]
+  ],
+  "39742b85ccb68c4b": [
+    "Szukanie ",
+    [
+      "name"
+    ],
+    "…"
+  ],
+  "8b5a3e16b23919c1": [
+    "Nie znaleziono definicji ",
+    [
+      "name"
+    ]
+  ],
+  "ce5c9c86d7551978": [
+    "Odwołania do ",
+    [
+      "name"
+    ],
+    " (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "4665ec8911741198": [
+    "Nie znaleziono odwołań do ",
+    [
+      "name"
+    ]
+  ],
+  "7cda897e98067056": "Indeksowanie…",
+  "f18fde431c3ec93c": "Prawy panel: Następna karta",
+  "8c117b4e86e97e74": "Prawy panel: Poprzednia karta",
+  "6fcbd09208936061": "Wątek: Otwórz lokalny serwer w przeglądarce",
+  "f0971021a5941415": "Sprawdź aktualizacje dostawców"
 }

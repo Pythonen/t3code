@@ -134,7 +134,7 @@ export function CodePeek(props: {
         </span>
         <button
           type="button"
-          aria-label={gt("Close")}
+          aria-label={gt`Close`}
           className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           onClick={onClose}
         >
