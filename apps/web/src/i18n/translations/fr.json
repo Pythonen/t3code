@@ -39289,22 +39289,59 @@
   "4b0d04596075e4c8": "Chaque dépôt utilise le compte par défaut. Ajoutez un remplacement pour utiliser un autre identifiant pour un propriétaire ou un dépôt.",
   "1c62629150f90c20": "Tous les dépôts de ce propriétaire",
   "d474542c17ada902": "Ajouter un remplacement",
-  "9c01631a094b1009": "Fil : Ouvrir le serveur local dans le navigateur",
-  "0a3312467402cfd5": "Aucun serveur web de développement ne tourne dans ce fil.",
-  "9c4c35b1c01686fe": "En cours : {ports}",
-  "d920383a072639ee": "Définitions de {name}",
-  "55dde960188bdaa3": "Recherche de {name}…",
-  "46b3874bee739749": "Aucune définition trouvée pour {name}",
-  "420c59b8e1bacf13": "Références à {name} ({count})",
-  "20917eb8a21244be": "Aucune référence à {name} trouvée",
-  "f6e9581cba3467fa": "Indexation…",
-  "49a164e0e78f6e2e": "Atteindre la définition",
-  "36850dbab31cb4d9": "Rechercher toutes les références",
-  "af8c02b07395b875": "Expliquer",
-  "322cc6332e5fe29d": "Rechercher les mises à jour des fournisseurs",
-  "53350ede5ee2dde0": "Panneau de droite : onglet suivant",
-  "df4eabf46682c474": "Panneau de droite : onglet précédent",
-  "8cf0185b8f9ec91f": "Filtrer les fichiers modifiés",
-  "e8cc4db7d64705f9": "Filtrer les fichiers",
-  "62973032ce0f001c": "Aucun fichier modifié ne correspond."
+  "62973032ce0f001c": "Aucun fichier modifié ne correspond.",
+  "0beb99772ad1d4af": "Aucun serveur web de développement ne tourne dans ce fil.",
+  "563231daca2dfe31": [
+    "En cours : ",
+    [
+      "ports"
+    ]
+  ],
+  "977dc9dcf9c6d740": "Filtrer les fichiers modifiés",
+  "88e9bcc48e0e7c11": "Filtrer les fichiers",
+  "372def6239177529": "Expliquer",
+  "e950ef87e10b07f1": "Atteindre la définition",
+  "2c3299001af2af03": "Rechercher toutes les références",
+  "201b25752f841b86": [
+    "Définitions de ",
+    [
+      "name"
+    ]
+  ],
+  "39742b85ccb68c4b": [
+    "Recherche de ",
+    [
+      "name"
+    ],
+    "…"
+  ],
+  "8b5a3e16b23919c1": [
+    "Aucune définition trouvée pour ",
+    [
+      "name"
+    ]
+  ],
+  "ce5c9c86d7551978": [
+    "Références à ",
+    [
+      "name"
+    ],
+    " (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "4665ec8911741198": [
+    "Aucune référence à ",
+    [
+      "name"
+    ],
+    " trouvée"
+  ],
+  "7cda897e98067056": "Indexation…",
+  "f18fde431c3ec93c": "Panneau de droite : onglet suivant",
+  "8c117b4e86e97e74": "Panneau de droite : onglet précédent",
+  "6fcbd09208936061": "Fil : Ouvrir le serveur local dans le navigateur",
+  "f0971021a5941415": "Rechercher les mises à jour des fournisseurs"
 }

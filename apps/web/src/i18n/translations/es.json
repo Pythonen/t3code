@@ -39508,22 +39508,58 @@
   "4b0d04596075e4c8": "Todos los repositorios usan la cuenta predeterminada. Añade una anulación para usar otro inicio de sesión en un propietario o repositorio.",
   "1c62629150f90c20": "Todos los repositorios de este propietario",
   "d474542c17ada902": "Añadir anulación",
-  "9c01631a094b1009": "Hilo: Abrir servidor local en el navegador",
-  "0a3312467402cfd5": "No hay ningún servidor web de desarrollo en ejecución en este hilo.",
-  "9c4c35b1c01686fe": "En ejecución: {ports}",
-  "d920383a072639ee": "Definiciones de {name}",
-  "55dde960188bdaa3": "Buscando {name}…",
-  "46b3874bee739749": "No se encontró ninguna definición de {name}",
-  "420c59b8e1bacf13": "Referencias a {name} ({count})",
-  "20917eb8a21244be": "No se encontraron referencias a {name}",
-  "f6e9581cba3467fa": "Indexando…",
-  "49a164e0e78f6e2e": "Ir a la definición",
-  "36850dbab31cb4d9": "Buscar todas las referencias",
-  "af8c02b07395b875": "Explicar",
-  "322cc6332e5fe29d": "Buscar actualizaciones de proveedores",
-  "53350ede5ee2dde0": "Panel derecho: pestaña siguiente",
-  "df4eabf46682c474": "Panel derecho: pestaña anterior",
-  "8cf0185b8f9ec91f": "Filtrar archivos modificados",
-  "e8cc4db7d64705f9": "Filtrar archivos",
-  "62973032ce0f001c": "Ningún archivo modificado coincide."
+  "62973032ce0f001c": "Ningún archivo modificado coincide.",
+  "0beb99772ad1d4af": "No hay ningún servidor web de desarrollo en ejecución en este hilo.",
+  "563231daca2dfe31": [
+    "En ejecución: ",
+    [
+      "ports"
+    ]
+  ],
+  "977dc9dcf9c6d740": "Filtrar archivos modificados",
+  "88e9bcc48e0e7c11": "Filtrar archivos",
+  "372def6239177529": "Explicar",
+  "e950ef87e10b07f1": "Ir a la definición",
+  "2c3299001af2af03": "Buscar todas las referencias",
+  "201b25752f841b86": [
+    "Definiciones de ",
+    [
+      "name"
+    ]
+  ],
+  "39742b85ccb68c4b": [
+    "Buscando ",
+    [
+      "name"
+    ],
+    "…"
+  ],
+  "8b5a3e16b23919c1": [
+    "No se encontró ninguna definición de ",
+    [
+      "name"
+    ]
+  ],
+  "ce5c9c86d7551978": [
+    "Referencias a ",
+    [
+      "name"
+    ],
+    " (",
+    [
+      "count"
+    ],
+    ")"
+  ],
+  "4665ec8911741198": [
+    "No se encontraron referencias a ",
+    [
+      "name"
+    ]
+  ],
+  "7cda897e98067056": "Indexando…",
+  "f18fde431c3ec93c": "Panel derecho: pestaña siguiente",
+  "8c117b4e86e97e74": "Panel derecho: pestaña anterior",
+  "6fcbd09208936061": "Hilo: Abrir servidor local en el navegador",
+  "f0971021a5941415": "Buscar actualizaciones de proveedores"
 }
