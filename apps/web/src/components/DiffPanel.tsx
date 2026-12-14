@@ -367,7 +367,7 @@ export default function DiffPanel({
   );
   const activeCwd = activeThread?.worktreePath ?? activeProject?.workspaceRoot;
   const goToDefinition = useGoToDefinition({
-    threadRef: routeThreadRef ?? null,
+    threadRef,
     environmentId: activeThread?.environmentId ?? null,
     cwd: activeCwd ?? null,
     enabled: canReadFiles,

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off globalDate:off - a long-lived stdio JSON-RPC client; its framing and timers live outside Effect like the native spawner.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers, effecttsgo/global-date -- a long-lived stdio JSON-RPC client; its framing and timers live outside Effect like the native spawner.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";

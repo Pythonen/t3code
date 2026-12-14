@@ -594,55 +594,63 @@ export const make = Effect.gen(function* () {
         .getCheckpointContext(input.threadId)
         .pipe(
           Effect.mapError(
-            () => new CheckpointThreadNotFoundError({ operation, threadId: input.threadId }),
+            (cause) =>
+              new CheckpointThreadNotFoundError({ operation, threadId: input.threadId, cause }),
           ),
         );
-      const comparison = yield* Effect.gen(function* () {
-        if (input.repositoryPath === undefined) {
-          const end = yield* threadFolderRangeEnd(projection, input, operation);
-          const fromCheckpointRef =
-            end.toCheckpoint.status === "ready"
-              ? yield* threadFolderRangeStart(projection, input, end)
-              : undefined;
-          if (fromCheckpointRef === undefined) {
-            const checkpoint = end.toCheckpoint.status === "ready" ? "from" : "to";
-            return yield* new CheckpointRefUnavailableError({
-              operation,
-              threadId: input.threadId,
-              turnCount: checkpoint === "from" ? input.fromTurnCount : input.toTurnCount,
-              checkpoint,
-            });
-          }
-          return {
-            cwd: end.toScope.cwd,
-            fromCheckpointRef,
-            toCheckpointRef: end.toCheckpoint.ref,
-          };
-        }
-        const scope = projection.checkpointScopes.find(
-          (candidate) => candidate.repositoryPath === input.repositoryPath,
-        );
-        const range =
-          scope === undefined
-            ? undefined
-            : repositoryDiffRange(
-                projection.checkpoints.filter((checkpoint) => checkpoint.scopeId === scope.id),
-                input,
-              );
-        if (scope === undefined || range === undefined) {
+      const files = (comparison: {
+        readonly cwd: string;
+        readonly fromCheckpointRef: CheckpointRef;
+        readonly toCheckpointRef: CheckpointRef;
+      }) =>
+        checkpointStore.readCheckpointFiles({
+          ...comparison,
+          oldPath: input.changeType === "new" ? null : input.oldPath,
+          newPath: input.changeType === "deleted" ? null : input.newPath,
+        });
+      if (input.repositoryPath === undefined) {
+        const end = yield* threadFolderRangeEnd(projection, input, operation);
+        const fromCheckpointRef =
+          end.toCheckpoint.status === "ready"
+            ? yield* threadFolderRangeStart(projection, input, end)
+            : undefined;
+        if (fromCheckpointRef === undefined) {
+          const checkpoint = end.toCheckpoint.status === "ready" ? "from" : "to";
           return yield* new CheckpointRefUnavailableError({
             operation,
             threadId: input.threadId,
-            turnCount: input.toTurnCount,
-            checkpoint: "to",
+            turnCount: checkpoint === "from" ? input.fromTurnCount : input.toTurnCount,
+            checkpoint,
           });
         }
-        return { cwd: scope.cwd, fromCheckpointRef: range.from.ref, toCheckpointRef: range.to.ref };
-      });
-      return yield* checkpointStore.readCheckpointFiles({
-        ...comparison,
-        oldPath: input.changeType === "new" ? null : input.oldPath,
-        newPath: input.changeType === "deleted" ? null : input.newPath,
+        return yield* files({
+          cwd: end.toScope.cwd,
+          fromCheckpointRef,
+          toCheckpointRef: end.toCheckpoint.ref,
+        });
+      }
+      const scope = projection.checkpointScopes.find(
+        (candidate) => candidate.repositoryPath === input.repositoryPath,
+      );
+      const range =
+        scope === undefined
+          ? undefined
+          : repositoryDiffRange(
+              projection.checkpoints.filter((checkpoint) => checkpoint.scopeId === scope.id),
+              input,
+            );
+      if (scope === undefined || range === undefined) {
+        return yield* new CheckpointRefUnavailableError({
+          operation,
+          threadId: input.threadId,
+          turnCount: input.toTurnCount,
+          checkpoint: "to",
+        });
+      }
+      return yield* files({
+        cwd: scope.cwd,
+        fromCheckpointRef: range.from.ref,
+        toCheckpointRef: range.to.ref,
       });
     });
 
