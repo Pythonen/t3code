@@ -297,7 +297,7 @@ export const layerBundled = Layer.suspend(() =>
   layerModelCatalog.pipe(Layer.provideMerge(layerBundledOnly)),
 );
 
-export const layerModelCatalog = Layer.effect(
+const layerModelCatalog = Layer.effect(
   ModelCatalog.ModelCatalog,
   Effect.gen(function* () {
     const manifest = yield* ModelManifest;
