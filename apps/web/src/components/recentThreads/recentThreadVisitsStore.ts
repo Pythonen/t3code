@@ -12,10 +12,6 @@ export function recordThreadVisit(threadKey: string): void {
 let switcherOpen = false;
 const switcherOpenListeners = new Set<() => void>();
 
-export function isRecentThreadSwitcherOpen(): boolean {
-  return switcherOpen;
-}
-
 export function setRecentThreadSwitcherOpen(open: boolean): void {
   if (open === switcherOpen) return;
   switcherOpen = open;
