@@ -59,10 +59,7 @@ import { isModelPickerOpen, subscribeToModelPickerVisibility } from "../modelPic
 import { shortcutModifierStore } from "../shortcutModifierState";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../terminalUiStateStore";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
-import {
-  isRecentThreadSwitcherOpen,
-  subscribeToRecentThreadSwitcherOpen,
-} from "./recentThreads/recentThreadVisitsStore";
+import { subscribeToRecentThreadSwitcherOpen } from "./recentThreads/recentThreadVisitsStore";
 
 export function shouldNavigateAfterThreadPark(input: {
   readonly threadKey: string;

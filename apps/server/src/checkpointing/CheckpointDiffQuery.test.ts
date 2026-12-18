@@ -107,6 +107,7 @@ function queryLayer(input: {
   readonly diffCheckpoints?: CheckpointStore.CheckpointStore["Service"]["diffCheckpoints"];
   readonly hasCheckpointRef?: CheckpointStore.CheckpointStore["Service"]["hasCheckpointRef"];
   readonly authoredPaths?: ReadonlySet<string>;
+  readonly readCheckpointFiles?: CheckpointStore.CheckpointStore["Service"]["readCheckpointFiles"];
 }) {
   const baseLayer = layerProjectionRuntime();
   return Layer.merge(
@@ -121,6 +122,9 @@ function queryLayer(input: {
               ? {}
               : { hasCheckpointRef: input.hasCheckpointRef }),
             listAuthoredPaths: () => Effect.succeed(input.authoredPaths ?? null),
+            ...(input.readCheckpointFiles === undefined
+              ? {}
+              : { readCheckpointFiles: input.readCheckpointFiles }),
           }),
         ),
       ),
@@ -787,8 +791,15 @@ it.effect("resolves full-thread and multi-turn diffs after initializing Git mid-
   );
 });
 
-it.effect("reads a turn diff file's contents from the commits its patch compares", () =>
-  Effect.gen(function* () {
+it.effect("reads a turn diff file's contents from the commits its patch compares", () => {
+  const layerVcsProcess = VcsProcess.layer.pipe(Layer.provide(NodeServices.layer));
+  const layerStore = Layer.fresh(CheckpointStore.layer).pipe(
+    Layer.provide(Layer.fresh(VcsDriverRegistry.layer).pipe(Layer.provide(layerVcsProcess))),
+    Layer.provide(Layer.merge(NodeCrypto.layer, NodeServices.layer)),
+  );
+  const layerTest = Layer.mergeAll(layerProjectionRuntime(), layerStore, layerVcsProcess);
+
+  return Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const process = yield* VcsProcess.VcsProcess;
@@ -804,6 +815,7 @@ it.effect("reads a turn diff file's contents from the commits its patch compares
     yield* git(["add", "."]);
     yield* git(["commit", "-m", "initial"]);
 
+    const contentsThreadId = ThreadId.make("thread:file-contents");
     const runId = RunId.make("run:file-contents");
     const scopeId = CheckpointScopeId.make("scope:file-contents");
     const fromCheckpointRef = yield* checkpointRefForScopeOrdinal({
@@ -818,32 +830,29 @@ it.effect("reads a turn diff file's contents from the commits its patch compares
     // The working tree moved on; the turn's contents stay those it captured.
     yield* fs.writeFileString(path.join(cwd, "src/notes.txt"), "later\n");
 
-    const query = yield* CheckpointDiffQuery.make.pipe(
-      Effect.provide(
-        Layer.mock(ThreadManagement.ThreadManagementService)({
-          getCheckpointContext: () =>
-            Effect.succeed({
-              runs: [{ id: runId, ordinal: 1, status: "completed" }],
-              // A thread in a subfolder still reads files by the patch's repository-root paths.
-              checkpointScopes: [
-                { id: scopeId, runId, kind: "root_run", cwd: path.join(cwd, "src") },
-              ],
-              checkpoints: [
-                {
-                  scopeId,
-                  runId,
-                  ordinalWithinScope: 1,
-                  appRunOrdinal: 1,
-                  status: "ready",
-                  ref: toCheckpointRef,
-                },
-              ],
-            }),
+    yield* seedCheckpointThread({
+      threadId: contentsThreadId,
+      runs: [makeRun(contentsThreadId, runId, NOW, { ordinal: 1, status: "completed" })],
+      // A thread in a subfolder still reads files by the patch's repository-root paths.
+      scopes: [
+        makeCheckpointScope(contentsThreadId, scopeId, NOW, {
+          runId,
+          cwd: path.join(cwd, "src"),
         }),
-      ),
+      ],
+      checkpoints: [
+        makeCheckpoint(contentsThreadId, scopeId, 1, NOW, {
+          runId,
+          appRunOrdinal: 1,
+          ref: toCheckpointRef,
+        }),
+      ],
+    });
+
+    const query = yield* CheckpointDiffQuery.make.pipe(
       Effect.provideService(CheckpointStore.CheckpointStore, store),
     );
-    const range = { threadId, fromTurnCount: 0, toTurnCount: 1 } as const;
+    const range = { threadId: contentsThreadId, fromTurnCount: 0, toTurnCount: 1 } as const;
     assert.deepEqual(
       yield* query.getTurnDiffFileContents({
         ...range,
@@ -862,52 +871,44 @@ it.effect("reads a turn diff file's contents from the commits its patch compares
       }),
       { oldContents: "", newContents: "new\n" },
     );
-  }).pipe(Effect.provide(layerTest)),
-);
+  }).pipe(Effect.provide(layerTest));
+});
 
 it.effect("reads a tracked repository's file from that repository's checkpoints", () => {
-  const projection = makeProjection();
+  const seed = defaultSeed();
   const scopeId = CheckpointScopeId.make("scope:checkpoint-diff-v2:shared");
-  const readCheckpointFiles = vi.fn((_input: CheckpointStore.ReadCheckpointFilesInput) =>
-    Effect.succeed({ oldContents: "old", newContents: "new" }),
-  );
-  const layer = CheckpointDiffQuery.layer.pipe(
-    Layer.provide(
-      Layer.mergeAll(
-        Layer.mock(ThreadManagement.ThreadManagementService)({
-          getCheckpointContext: () =>
-            Effect.succeed({
-              ...projection,
-              checkpointScopes: [
-                ...projection.checkpointScopes,
-                {
-                  id: scopeId,
-                  runId: firstRunId,
-                  kind: "manual" as const,
-                  cwd: "/work/shared",
-                  label: "shared",
-                  repositoryPath: "/work/shared",
-                },
-              ],
-              checkpoints: [
-                ...projection.checkpoints,
-                ...[1, 2].map((ordinalWithinScope) => ({
-                  scopeId,
-                  runId: ordinalWithinScope === 2 ? secondRunId : null,
-                  ordinalWithinScope,
-                  appRunOrdinal: null,
-                  status: "ready" as const,
-                  ref: CheckpointRef.make(`refs/t3/test/shared/${ordinalWithinScope}`),
-                })),
-              ],
-            }),
-        }),
-        Layer.mock(CheckpointStore.CheckpointStore)({ readCheckpointFiles }),
-      ),
-    ),
-    Layer.provideMerge(Layer.merge(NodeCrypto.layer, NodeServices.layer)),
-  );
+  const calls: Array<CheckpointStore.ReadCheckpointFilesInput> = [];
+  const layer = queryLayer({
+    readCheckpointFiles: (input) =>
+      Effect.sync(() => {
+        calls.push(input);
+        return { oldContents: "old", newContents: "new" };
+      }),
+  });
   return Effect.gen(function* () {
+    yield* seedCheckpointThread({
+      ...seed,
+      scopes: [
+        ...seed.scopes,
+        makeCheckpointScope(threadId, scopeId, NOW, {
+          runId: firstRunId,
+          kind: "manual",
+          advancesAppRunCount: false,
+          cwd: "/work/shared",
+          label: "shared",
+          repositoryPath: "/work/shared",
+        }),
+      ],
+      checkpoints: [
+        ...seed.checkpoints,
+        ...([1, 2] as const).map((ordinalWithinScope) =>
+          makeCheckpoint(threadId, scopeId, ordinalWithinScope, NOW, {
+            runId: ordinalWithinScope === 2 ? secondRunId : null,
+            ref: CheckpointRef.make(`refs/t3/test/shared/${ordinalWithinScope}`),
+          }),
+        ),
+      ],
+    });
     const query = yield* CheckpointDiffQuery.CheckpointDiffQuery;
     yield* query.getTurnDiffFileContents({
       threadId,
@@ -918,7 +919,7 @@ it.effect("reads a tracked repository's file from that repository's checkpoints"
       oldPath: "gone.ts",
       newPath: "gone.ts",
     });
-    assert.deepEqual(readCheckpointFiles.mock.calls[0]?.[0], {
+    assert.deepEqual(calls[0], {
       cwd: "/work/shared",
       fromCheckpointRef: CheckpointRef.make("refs/t3/test/shared/1"),
       toCheckpointRef: CheckpointRef.make("refs/t3/test/shared/2"),
