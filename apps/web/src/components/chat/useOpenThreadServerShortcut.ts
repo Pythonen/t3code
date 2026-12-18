@@ -1,10 +1,9 @@
 import type { DiscoveredLocalServer, EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 import { useEffect } from "react";
 
 import { resolveExternalServerUrl } from "../../browser/browserTargetResolver";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import { m } from "../../i18n/messages";
 import { readLocalApi } from "../../localApi";
 import { useThreadDiscoveredPorts } from "../../portDiscoveryState";
 import { registerCommands } from "../../shortcuts/dispatcher";
@@ -37,6 +36,7 @@ export function useOpenThreadServerShortcut(input: {
   const servers = useThreadDiscoveredPorts(input);
   const environmentId = input.environmentId;
 
+  const m = useMessages();
   const openServer = useStableCallback((event: KeyboardEvent) => {
     if (event.repeat || environmentId === null) return;
     event.preventDefault();
