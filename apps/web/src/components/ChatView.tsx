@@ -3557,7 +3557,12 @@ export default function ChatView(props: ChatViewProps) {
     if (embedded || activeThreadKey === null || activeThreadRef === null) return false;
     if (scopedThreadKey(request.threadRef) !== activeThreadKey) return false;
     if (sideChat.available) {
-      void sideChat.open({ text: request.text, attachments: [], titleSeed: request.titleSeed });
+      void sideChat.open({
+        text: request.text,
+        attachments: [],
+        draftAttachments: [],
+        titleSeed: request.titleSeed,
+      });
     } else {
       useComposerDraftStore.getState().setPrompt(activeThreadRef, request.text);
     }

@@ -295,9 +295,7 @@ export const make = Effect.gen(function* () {
         checkpoint.runId !== null &&
         turnRunIds.has(checkpoint.runId),
     );
-    const readyCheckpoints = turnCheckpoints.filter(
-      (checkpoint) => checkpoint.status === "ready",
-    );
+    const readyCheckpoints = turnCheckpoints.filter((checkpoint) => checkpoint.status === "ready");
     const maxTurnCount = turnCheckpoints.reduce(
       (max, checkpoint) => Math.max(max, checkpoint.appRunOrdinal ?? 0),
       0,
@@ -323,9 +321,7 @@ export const make = Effect.gen(function* () {
       });
     }
 
-    const toScope = projection.checkpointScopes.find(
-      (scope) => scope.id === toCheckpoint.scopeId,
-    );
+    const toScope = projection.checkpointScopes.find((scope) => scope.id === toCheckpoint.scopeId);
     if (toScope === undefined) {
       return yield* new CheckpointWorkspacePathMissingError({
         operation,
