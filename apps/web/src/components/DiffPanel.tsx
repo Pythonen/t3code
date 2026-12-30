@@ -145,12 +145,14 @@ import { filesystemEnvironment } from "../state/filesystem";
 import { vcsEnvironment } from "../state/vcs";
 import { buildBaseRefChoices, filterBaseRefChoices } from "../lib/baseRefChoices";
 import {
-  createGitDiffFileContentsLoader,
-  createTurnDiffFileContentsLoader,
+  createDiffFileContentsLoader,
+  readGitDiffFileContents,
+  readTurnDiffFileContents,
 } from "../lib/diffFileContents";
 
 import { observeIntersection } from "~/lib/observeIntersection";
 import { useReviewFilePatches } from "./diffs/useReviewFilePatches";
+import { type DiffBaselineFile, useDiffBaselineStore } from "./diffs/diffBaselineStore";
 import { DiffFileLoadingBoundary } from "./diffs/DiffFileLoadingBoundary";
 import { DiffFileStatus } from "./diffs/DiffFileStatus";
 import { RelativeTime } from "./RelativeTime";
@@ -899,30 +901,37 @@ export default function DiffPanel({
           { additions: 0, deletions: 0 },
         )
       : null;
-  const currentLoadDiffFiles =
+  const currentDiffFiles =
     isGitSelection && activeThread && preview && selectedGitSource && canReadFiles
-      ? createGitDiffFileContentsLoader(getDiffFileContents, {
-          environmentId: activeThread.environmentId,
-          cwd: preview.cwd,
-          sourceKind: selectedGitSource.kind,
-          baseRef: selectedGitSource.baseRef,
-          headRef: selectedGitSource.headRef,
+      ? {
           cacheKey: selectedGitSource.diffHash,
-        })
-      : activeThread && activeThreadId && selectedTurn && selectedCheckpointRange && canReadFiles
-        ? createTurnDiffFileContentsLoader(getTurnDiffFileContents, {
+          read: readGitDiffFileContents(getDiffFileContents, {
             environmentId: activeThread.environmentId,
-            threadId: activeThreadId,
-            ...selectedCheckpointRange,
+            cwd: preview.cwd,
+            sourceKind: selectedGitSource.kind,
+            baseRef: selectedGitSource.baseRef,
+            headRef: selectedGitSource.headRef,
+          }),
+        }
+      : activeThread && activeThreadId && selectedTurn && selectedCheckpointRange && canReadFiles
+        ? {
             cacheKey: `turn:${selectedTurn.runId}:${selectedTurn.checkpointRef}`,
-            repositoryFile: (filePath) => {
-              const match = repositorySectionForPath(repositorySections, filePath);
-              return match?.section.repositoryPath
-                ? { repositoryPath: match.section.repositoryPath, path: match.path }
-                : null;
-            },
-          })
+            read: readTurnDiffFileContents(getTurnDiffFileContents, {
+              environmentId: activeThread.environmentId,
+              threadId: activeThreadId,
+              ...selectedCheckpointRange,
+              repositoryFile: (filePath) => {
+                const match = repositorySectionForPath(repositorySections, filePath);
+                return match?.section.repositoryPath
+                  ? { repositoryPath: match.section.repositoryPath, path: match.path }
+                  : null;
+              },
+            }),
+          }
         : undefined;
+  const currentLoadDiffFiles = currentDiffFiles
+    ? createDiffFileContentsLoader(currentDiffFiles.read, currentDiffFiles.cacheKey)
+    : undefined;
   const loadDiffFiles: FileDiffContentsLoader = useStableCallback(async (fileDiff) => {
     if (!currentLoadDiffFiles) {
       throw new Error(gt`Diff file contents are unavailable for this selection.`);
@@ -1356,6 +1365,66 @@ export default function DiffPanel({
     const unfolded = shownFileEntries.filter(({ fileKey }) => !collapsedDiffFileKeys.has(fileKey));
     requestFile(filePath, new Set(unfolded.map(({ fileDiff }) => resolveFileDiffPath(fileDiff))));
   });
+  // A file opened from here, or jumped to from a definition, shows these changes in the file tab.
+  // Only selections that end at the files on disk qualify: a commit ends at that commit.
+  const diffBaselineFiles = new Map<string, DiffBaselineFile>();
+  if (currentDiffFiles && !toolCallSelection && selectedCommitSha === null) {
+    const changedFiles: ReadonlyArray<DiffBaselineFile> = lazySource?.files
+      ? lazySource.files.map((file) => ({
+          changeType: file.changeType ?? (file.previousPath ? "rename-changed" : "change"),
+          oldPath: file.previousPath ?? file.path,
+          newPath: file.path,
+        }))
+      : renderablePatch?.kind === "files"
+        ? renderablePatch.files.map((fileDiff) => ({
+            changeType: fileDiff.type,
+            oldPath: fileDiff.prevName
+              ? resolveFileDiffPath({ ...fileDiff, name: fileDiff.prevName })
+              : resolveFileDiffPath(fileDiff),
+            newPath: resolveFileDiffPath(fileDiff),
+          }))
+        : [];
+    for (const file of changedFiles) {
+      if (file.changeType === "deleted") continue;
+      const repositoryFile = repositoryFileTarget(file.newPath);
+      if (repositoryFile?.threadPath === null) continue;
+      const workspacePath = resolveDiffPathForWorkspace({
+        filePath:
+          repositoryFile === null ? file.newPath : (repositoryFile.threadPath ?? file.newPath),
+        workspaceRoot: activeCwd,
+        repositoryRoot: repositoryFile ? undefined : diffPathRepositoryRoot,
+      });
+      if (workspacePath) diffBaselineFiles.set(workspacePath, file);
+    }
+  }
+  const diffBaselineThreadKey = panelThreadRef ? scopedThreadKey(panelThreadRef) : null;
+  const diffBaselineKey =
+    currentDiffFiles && diffBaselineFiles.size > 0
+      ? JSON.stringify([
+          selectedScopeLabel,
+          currentDiffFiles.cacheKey,
+          [...diffBaselineFiles.keys()],
+        ])
+      : null;
+  const publishDiffBaseline = useEffectEvent((threadKey: string, baselineKey: string | null) => {
+    useDiffBaselineStore.getState().publish(
+      threadKey,
+      baselineKey !== null && currentDiffFiles
+        ? {
+            label: selectedScopeLabel,
+            cacheKey: currentDiffFiles.cacheKey,
+            files: diffBaselineFiles,
+            readContents: currentDiffFiles.read,
+          }
+        : null,
+    );
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- shares this tab's selection with the file viewer's store while the tab is mounted
+  useEffect(() => {
+    if (diffBaselineThreadKey === null) return;
+    publishDiffBaseline(diffBaselineThreadKey, diffBaselineKey);
+    return () => useDiffBaselineStore.getState().publish(diffBaselineThreadKey, null);
+  }, [diffBaselineKey, diffBaselineThreadKey]);
   const toggleDiffFileCollapsed = useStableCallback((fileKey: string) => {
     const file = renderableFileEntries.find((file) => file.fileKey === fileKey);
     if (lazySource && file) requestFile(resolveFileDiffPath(file.fileDiff));

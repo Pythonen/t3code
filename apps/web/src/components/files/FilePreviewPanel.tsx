@@ -1,4 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { type FileTabMode, useRightPanelStore } from "~/rightPanelStore";
 import {
   DownloadIcon,
@@ -56,7 +57,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { mediaFileReference } from "@t3tools/client-runtime/media-reference";
-import { FolderTree, Globe2, WrapTextIcon } from "lucide-react";
+import { FileDiffIcon, FolderTree, Globe2, WrapTextIcon } from "lucide-react";
 import * as Schema from "effect/Schema";
 import {
   lazy,
@@ -165,6 +166,8 @@ import { resolveCenteredFileLineScrollTop } from "./fileLineReveal";
 import { DiffCommentAnnotation } from "../diffs/DiffCommentAnnotation";
 import { useLongLineNotes } from "../diffs/StyledDiffCodeView";
 import { projectFileCacheKey } from "./fileContentRevision";
+import { FileChangesSurface } from "./FileChangesSurface";
+import { useDiffBaselineStore } from "../diffs/diffBaselineStore";
 import {
   filePreviewReadErrorMessage,
   isMarkdownPreviewFile,
@@ -229,6 +232,7 @@ const MermaidFilePreview = lazy(() =>
 );
 
 const FILE_EXPLORER_STORAGE_KEY = "t3code.fileExplorerOpen";
+const SHOW_FILE_CHANGES_STORAGE_KEY = "t3code.fileShowChanges";
 const RENDER_BROWSER_FILE_STORAGE_KEY = "t3code.renderBrowserFile";
 const RENDER_TABLE_STORAGE_KEY = "t3code.renderTable";
 type FilePostRender = <LAnnotation>(
@@ -1902,6 +1906,19 @@ function FilePreviewPanelContent({
     !(tableDelimiter && renderTable) &&
     !renderBrowserFile &&
     !isDocument;
+  const threadKey = scopedThreadKey(threadRef);
+  const diffBaseline = useDiffBaselineStore((store) => store.baselines[threadKey]);
+  const [showChangesPreferred, setShowChangesPreferred] = useLocalStorage(
+    SHOW_FILE_CHANGES_STORAGE_KEY,
+    true,
+    Schema.Boolean,
+  );
+  // A file the Diff tab lists opens with those changes marked, so a jump keeps them in view.
+  const diffBaselineFile =
+    showsRawText && attachment === undefined && !isHostFile && !file.data?.truncated
+      ? diffBaseline?.files.get(previewPath)
+      : undefined;
+  const showChanges = diffBaselineFile !== undefined && showChangesPreferred;
   const mayOpenEditor =
     previewPath !== null &&
     !isHostFile &&
@@ -2179,6 +2196,17 @@ function FilePreviewPanelContent({
               compact
               fileManagerAction={fileManagerAction}
             />
+          ) : null}
+          {diffBaseline && diffBaselineFile ? (
+            <FileSurfaceAction
+              label={
+                showChanges ? gt`Hide changes` : gt`Show changes: ${{ scope: diffBaseline.label }}`
+              }
+              pressed={showChanges}
+              onPress={() => setShowChangesPreferred(!showChanges)}
+            >
+              <FileDiffIcon className="size-3.5" />
+            </FileSurfaceAction>
           ) : null}
           {showsRawText ? (
             <FileSurfaceAction
@@ -2557,6 +2585,22 @@ function FilePreviewPanelContent({
                 text={file.data.contents}
                 truncated={file.data.truncated}
                 delimiter={tableDelimiter}
+              />
+            ) : showChanges && diffBaseline && diffBaselineFile ? (
+              <FileChangesSurface
+                key={`${threadRef.threadId}:${relativePath}:${resolvedTheme}`}
+                environmentId={environmentId}
+                threadRef={threadRef}
+                cwd={cwd}
+                relativePath={relativePath}
+                contents={file.data.contents}
+                baseline={diffBaseline}
+                baselineFile={diffBaselineFile}
+                resolvedTheme={resolvedTheme}
+                wordWrap={wordWrap}
+                revealLine={revealLine}
+                revealRequestId={revealRequestId}
+                onShowFile={() => setShowChangesPreferred(false)}
               />
             ) : file.data.truncated ||
               file.data.readOnly === true ||

@@ -139,12 +139,15 @@ function reproducesPatch(fileDiff: FileDiffMetadata, oldContents: string, newCon
   );
 }
 
-function createDiffFileContentsLoader(
-  load: (input: {
-    readonly changeType: PullRequestDiffFileContentsInput["changeType"];
-    readonly oldPath: string;
-    readonly newPath: string;
-  }) => Promise<{ readonly oldContents: string; readonly newContents: string }>,
+/** Reads both sides of one changed file, named by the paths its diff uses. */
+export type DiffFileContentsReader = (input: {
+  readonly changeType: PullRequestDiffFileContentsInput["changeType"];
+  readonly oldPath: string;
+  readonly newPath: string;
+}) => Promise<{ readonly oldContents: string; readonly newContents: string }>;
+
+export function createDiffFileContentsLoader(
+  load: DiffFileContentsReader,
   cacheKey: string,
 ): FileDiffContentsLoader {
   return async (fileDiff) => {
@@ -179,11 +182,11 @@ function createDiffFileContentsLoader(
   };
 }
 
-export function createGitDiffFileContentsLoader<E>(
+export function readGitDiffFileContents<E>(
   getDiffFileContents: GetDiffFileContents<E>,
-  source: GitDiffFileContentsSource,
-): FileDiffContentsLoader {
-  return createDiffFileContentsLoader(async ({ changeType, oldPath, newPath }) => {
+  source: Omit<GitDiffFileContentsSource, "cacheKey">,
+): DiffFileContentsReader {
+  return async ({ changeType, oldPath, newPath }) => {
     const result = await getDiffFileContents({
       environmentId: source.environmentId,
       input: {
@@ -200,14 +203,24 @@ export function createGitDiffFileContentsLoader<E>(
       throw squashAtomCommandFailure(result);
     }
     return result.value;
-  }, source.cacheKey);
+  };
 }
 
-export function createTurnDiffFileContentsLoader<E>(
-  getTurnDiffFileContents: GetTurnDiffFileContents<E>,
-  source: TurnDiffFileContentsSource,
+export function createGitDiffFileContentsLoader<E>(
+  getDiffFileContents: GetDiffFileContents<E>,
+  source: GitDiffFileContentsSource,
 ): FileDiffContentsLoader {
-  return createDiffFileContentsLoader(async ({ changeType, oldPath, newPath }) => {
+  return createDiffFileContentsLoader(
+    readGitDiffFileContents(getDiffFileContents, source),
+    source.cacheKey,
+  );
+}
+
+export function readTurnDiffFileContents<E>(
+  getTurnDiffFileContents: GetTurnDiffFileContents<E>,
+  source: Omit<TurnDiffFileContentsSource, "cacheKey">,
+): DiffFileContentsReader {
+  return async ({ changeType, oldPath, newPath }) => {
     const repositoryFile = source.repositoryFile(newPath);
     const result = await getTurnDiffFileContents({
       environmentId: source.environmentId,
@@ -229,7 +242,17 @@ export function createTurnDiffFileContentsLoader<E>(
       throw squashAtomCommandFailure(result);
     }
     return result.value;
-  }, source.cacheKey);
+  };
+}
+
+export function createTurnDiffFileContentsLoader<E>(
+  getTurnDiffFileContents: GetTurnDiffFileContents<E>,
+  source: TurnDiffFileContentsSource,
+): FileDiffContentsLoader {
+  return createDiffFileContentsLoader(
+    readTurnDiffFileContents(getTurnDiffFileContents, source),
+    source.cacheKey,
+  );
 }
 
 export function createPullRequestDiffFileContentsLoader<E>(
