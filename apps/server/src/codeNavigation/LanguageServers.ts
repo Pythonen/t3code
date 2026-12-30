@@ -10,7 +10,7 @@ import {
   type CodeDefinitionLocation,
   type CodeDefinitionResult,
   type CodeHoverResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/codeNavigation";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

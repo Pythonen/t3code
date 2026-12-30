@@ -1,4 +1,5 @@
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { MultiFileDiff, Virtualizer } from "@pierre/diffs/react";
 import type { FileDiff } from "@pierre/diffs";

@@ -1,4 +1,4 @@
-import type { ReviewDiffChangeType } from "@t3tools/contracts";
+import type { ReviewDiffChangeType } from "@t3tools/contracts/review";
 import { create } from "zustand";
 
 import type { DiffFileContentsReader } from "~/lib/diffFileContents";

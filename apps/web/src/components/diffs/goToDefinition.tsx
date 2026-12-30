@@ -1,8 +1,6 @@
-import {
-  type EnvironmentId,
-  PROJECT_SEARCH_CONTENTS_QUERY_MAX_LENGTH,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { PROJECT_SEARCH_CONTENTS_QUERY_MAX_LENGTH } from "@t3tools/contracts/project";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 

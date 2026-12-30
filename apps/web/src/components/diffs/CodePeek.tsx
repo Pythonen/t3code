@@ -1,5 +1,5 @@
 import { File, type FileOptions } from "@pierre/diffs/react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
